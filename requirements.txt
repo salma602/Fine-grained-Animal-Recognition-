@@ -1,0 +1,12 @@
+
+streamlit
+torch
+torchvision
+ultralytics
+opencv-python-headless
+numpy
+Pillow
+pandas
+scikit-learn
+matplotlib
+PyYAML
