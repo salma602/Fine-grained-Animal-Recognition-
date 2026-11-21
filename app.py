@@ -1,24 +1,43 @@
-
+"""Entry point:  streamlit run app.py"""
 import streamlit as st
+
+from gui.styles import inject_css
+
+# "sidebar" = classic left menu, "top" = website-style top navigation bar
+NAV_POSITION = "top"
 
 st.set_page_config(
     page_title="Fine-Grained Animal Recognition",
     page_icon="🐾",
-    layout="wide"
+    layout="wide",
+    initial_sidebar_state="expanded",
 )
 
-def main():
-    st.title("🐾 Fine-Grained Animal Recognition")
+inject_css()
 
-    st.write(
-        "An intelligent system for animal classification, "
-        "segmentation, detection, and fine-grained recognition."
-    )
+pages = [
+    st.Page("gui/home.py", title="Home", icon=":material/home:", default=True),
+    st.Page("gui/pages/1_Animal_Classification.py", title="Animal Classification", icon=":material/category:"),
+    st.Page("gui/pages/2_Bird_Recognition.py", title="Bird Recognition", icon=":material/flutter_dash:"),
+    st.Page("gui/pages/3_Cat_Dog_Recognition.py", title="Cat / Dog Recognition", icon=":material/pets:"),
+    st.Page("gui/pages/4_Individual_Test.py", title="Individual Test", icon=":material/compare:"),
+]
 
-    st.info(
-        "The models are currently under development. "
-        "The integrated pipeline will be available soon."
-    )
+if NAV_POSITION == "top":
+    try:
+        nav = st.navigation(pages, position="top")
+    except TypeError:  # older Streamlit without top navigation
+        nav = st.navigation(pages)
+else:
+    nav = st.navigation(pages)
+    with st.sidebar:
+        st.markdown(
+            '<div class="brand">Animal Recognition'
+            '<span>Computer Vision Project</span></div>',
+            unsafe_allow_html=True,
+        )
 
-if __name__ == "__main__":
-    main()
+nav.run()
+
+st.divider()
+st.caption("Fine-Grained Animal Recognition  |  Computer Vision project")

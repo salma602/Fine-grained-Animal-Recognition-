@@ -1,0 +1,53 @@
+
+project:
+  name: Fine-Grained Animal Recognition
+  python_version: "3.10"
+
+paths:
+  dataset: Data
+  models: models
+  predictions: outputs/predictions
+  visualizations: outputs/visualizations
+  report: report
+
+models:
+  animal_classification:
+    directory: models/classification
+    weights: null
+
+  segmentation:
+    directory: models/segmentation
+    weights: null
+
+  bird_detection:
+    directory: models/detection
+    weights: null
+
+  bird_fewshot_detection:
+    directory: models/bird_fewshot_detection
+    weights: null
+
+  bird_fewshot_segmentation:
+    directory: models/bird_fewshot_segmentation
+    weights: null
+
+  cat_dog_recognition:
+    directory: models/cat_dog_recognition
+    weights: null
+
+outputs:
+  save_predictions: true
+  save_visualizations: true
+
+recognition:
+  bird_modes:
+    - detection
+    - segmentation
+
+  cat_dog_inputs:
+    - original
+    - segmented
+
+detection:
+  bbox_format: xyxy
+pip install -r requirements.txt
