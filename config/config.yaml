@@ -1,4 +1,3 @@
-
 project:
   name: Fine-Grained Animal Recognition
   python_version: "3.10"
@@ -50,4 +49,21 @@ recognition:
 
 detection:
   bbox_format: xyxy
-pip install -r requirements.txt
+
+# ---------- Part A (Team 1) ----------
+dataset_dir: Data
+models_dir: models
+img_size: 128
+seed: 42
+
+classification:
+  classes: [Birds, Cats, Dogs]
+  max_per_class: 2000
+
+  train_split: 0.70
+  val_split: 0.15
+  test_split: 0.15
+
+  epochs: 30
+  batch_size: 32
+  model_file: classification/partA_classifier.keras

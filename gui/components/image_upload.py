@@ -34,7 +34,7 @@ def upload_image(label="Upload an image"):
             f"{uploaded_file.name} · "
             f"{image.width} × {image.height} px"
         ),
-        width=380
+        width=300
     )
 
     return image

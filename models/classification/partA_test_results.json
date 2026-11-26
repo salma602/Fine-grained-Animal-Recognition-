@@ -1,0 +1,63 @@
+{
+  "test_samples": 858,
+  "test_loss": 0.5643986463546753,
+  "test_accuracy": 0.7750582695007324,
+  "evaluation_time_s": 2.5188510417938232,
+  "inference_time_s": 2.116291046142578,
+  "avg_inference_time_per_image_s": 0.0024665396808188555,
+  "classification_report": {
+    "Birds": {
+      "precision": 0.7994186046511628,
+      "recall": 0.9166666666666666,
+      "f1-score": 0.8540372670807453,
+      "support": 300.0
+    },
+    "Cats": {
+      "precision": 0.7521008403361344,
+      "recall": 0.6937984496124031,
+      "f1-score": 0.7217741935483871,
+      "support": 258.0
+    },
+    "Dogs": {
+      "precision": 0.7644927536231884,
+      "recall": 0.7033333333333334,
+      "f1-score": 0.7326388888888888,
+      "support": 300.0
+    },
+    "accuracy": 0.7750582750582751,
+    "macro avg": {
+      "precision": 0.7720040662034952,
+      "recall": 0.771266149870801,
+      "f1-score": 0.7694834498393405,
+      "support": 858.0
+    },
+    "weighted avg": {
+      "precision": 0.7729783499872123,
+      "recall": 0.7750582750582751,
+      "f1-score": 0.771818867979457,
+      "support": 858.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      275,
+      7,
+      18
+    ],
+    [
+      32,
+      179,
+      47
+    ],
+    [
+      37,
+      52,
+      211
+    ]
+  ],
+  "classes": [
+    "Birds",
+    "Cats",
+    "Dogs"
+  ]
+}
