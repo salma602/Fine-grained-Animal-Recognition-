@@ -67,3 +67,16 @@ classification:
   epochs: 30
   batch_size: 32
   model_file: classification/partA_classifier.keras
+
+# ---------- Part B (Team 2 / Person 3): multi-class segmentation ----------
+# Label map: 0 = background, 1 = bird, 2 = cat, 3 = dog
+segmentation:
+  img_size: 256              # must be divisible by 16
+  max_per_class: null        # null = use every image that has a mask
+  val_split: 0.20            # remaining 80% is used for training
+  base_filters: 32
+  epochs: 40
+  batch_size: 8
+  learning_rate: 0.001
+  model_file: segmentation/partB_segmenter.keras
+  output_dir: outputs/segmentation   # predicted masks + segmented images

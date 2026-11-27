@@ -1,0 +1,49 @@
+{
+  "task": "Part B multi-class segmentation",
+  "classes": [
+    "background",
+    "bird",
+    "cat",
+    "dog"
+  ],
+  "img_size": 256,
+  "split": {
+    "train_samples": 13811,
+    "val_samples": 3453,
+    "val_fraction": 0.2
+  },
+  "epochs_run": 40,
+  "best_val_loss": 0.35345959663391113,
+  "train_time_s": 13179.95845079422,
+  "val_inference_time_s": 81.44407320022583,
+  "val_inference_time_per_image_s": 0.023586467767224395,
+  "validation": {
+    "pixel_accuracy": 0.9620228051241674,
+    "mean_iou": 0.8457221546833604,
+    "mean_dice": 0.9145290149774389,
+    "foreground_mean_iou": 0.8071596533042298,
+    "foreground_mean_dice": 0.8925969530353971,
+    "per_class": {
+      "background": {
+        "iou": 0.9614096588207521,
+        "dice": 0.9803252008035642,
+        "true_pixels": 174202902
+      },
+      "bird": {
+        "iou": 0.8505491518356091,
+        "dice": 0.9192397305328818,
+        "true_pixels": 19697612
+      },
+      "cat": {
+        "iou": 0.7452694714149629,
+        "dice": 0.8540451587808292,
+        "true_pixels": 10183924
+      },
+      "dog": {
+        "iou": 0.8256603366621175,
+        "dice": 0.9045059697924804,
+        "true_pixels": 22211370
+      }
+    }
+  }
+}
