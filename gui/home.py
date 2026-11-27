@@ -36,25 +36,24 @@ st.write("")
 c1, c2, c3 = st.columns(3)
 with c1:
     st.page_link(
-        "pages/1_Animal_Classification.py",
+        "gui/pages/1_Animal_Classification.py",
         label="Open classification",
         icon=":material/category:"
     )
 
 with c2:
     st.page_link(
-        "pages/2_Bird_Recognition.py",
+        "gui/pages/2_Bird_Recognition.py",
         label="Open bird recognition",
         icon=":material/flutter_dash:"
     )
 
 with c3:
     st.page_link(
-        "pages/3_Cat_Dog_Recognition.py",
+        "gui/pages/3_Cat_Dog_Recognition.py",
         label="Open cat / dog recognition",
         icon=":material/pets:"
     )
-
 st.write("")
 left, right = st.columns([1.5, 1], gap="large")
 
