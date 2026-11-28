@@ -1,8 +1,10 @@
 """Part C inference: Bird detection and bounding-box cropping.
 
-BirdDetector.predict(image_bgr) returns the cropped bird image in OpenCV BGR
-format (or the original image if no bird is detected above the confidence
-threshold). It can be passed directly to AnimalPipeline(detector=...).
+BirdDetector.predict(image_bgr) returns a list of detections, each a dict:
+    {"crop": cropped bird image (OpenCV BGR), "box": (x1, y1, x2, y2) or None}
+If no bird is detected above the confidence threshold, the crop is the
+original image and box is None. It can be passed directly to
+AnimalPipeline(detector=...).
 """
 import os
 
@@ -78,10 +80,7 @@ class BirdDetector:
     def predict(self, image_bgr):
         if self.model is None:
             self.model = _load_model(self.cfg)
-        return detect_and_crop(image_bgr, self.cfg, self.model)
+        crop, box = detect_and_crop(image_bgr, self.cfg, self.model, return_box=True)
+        return [{"crop": crop, "box": box}]
      
-    def predict_with_box(self, image_bgr):
-        """Return (cropped_bgr, (x1, y1, x2, y2) or None)."""
-        if self.model is None:
-            self.model = _load_model(self.cfg)
-        return detect_and_crop(image_bgr, self.cfg, self.model, return_box=True)
+    
