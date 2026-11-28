@@ -21,7 +21,7 @@ def _check_dataset_layout(data_dir):
         if not os.path.isdir(sub_dir):
             raise FileNotFoundError(
                 f"Expected folder not found: {sub_dir}\n"
-                f"Put the bird detection dataset so that <project>/Data/birds-detection/images "
+                f"Put the bird detection dataset so that <project>/Data/Bird/images "
                 f"and <project>/Data/birds-detection/bboxes exist (or set detection.dataset_dir "
                 f"in config/config.yaml)."
             )
@@ -40,7 +40,7 @@ def load_detection_dataset(cfg=None):
     train_split = dcfg.get("train_split", 0.8)
 
     base_dir = cfg.get("dataset_dir", "Data")
-    Data = dcfg.get("dataset_dir", os.path.join(base_dir, "birds-detection"))
+    Data = dcfg.get("dataset_dir", os.path.join(base_dir, "Bird"))
     YOLO_DIR = dcfg.get("yolo_dir", os.path.join(base_dir, "yolo_birds"))
     yaml_path = dcfg.get("yaml_path", os.path.join(base_dir, "birds.yaml"))
 
