@@ -10,7 +10,7 @@ def load_detector(weights_path="models/detection/best_bird_detector.pt"):
     return model
 
 
-def load_detector(weights_path="models/best_bird_detector.pt"):
+def load_detector(weights_path="models/detection/best_bird_detector.pt"):
     """Load fine-tuned YOLOv8n bird detector weights for evaluation and inference."""
     if not os.path.isfile(weights_path):
         raise FileNotFoundError(
