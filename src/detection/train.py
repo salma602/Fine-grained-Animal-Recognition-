@@ -55,12 +55,12 @@ def main(config_path=None):
     print("\nStarting training")
     # Train el model w measure el training time
     start_time = time.time()
-    res = model.train(
+    model.train(
         data=yaml_path,
         epochs=epochs,
         imgsz=imgsz,
         batch=batch,
-        project=project_dir,
+        project=os.path.join(PROJECT_ROOT, project_dir),
         name=run_name,
         seed=seed,
     )
@@ -69,9 +69,11 @@ def main(config_path=None):
     print(f"Training completed in: {total:.2f} min")
 
     # Save a7sn weights l el model
-    Best_weights = os.path.join(project_dir, run_name, "weights", "best.pt")
-    shutil.copy2(Best_weights, out_model)
+    run_dir = str(model.trainer.save_dir)
+    shutil.copy2(model.trainer.best, out_model)
     print("Saved Model to:", out_model)
+
+    
 
     # Validation metrics
     print("\nEvaluating on validation set...")
@@ -90,7 +92,6 @@ def main(config_path=None):
     )
 
     # Copy YOLO training plots & logs to outputs/detection
-    run_dir = os.path.join(project_dir, run_name)
     artefacts = [
         "results.png",
         "results.csv",
