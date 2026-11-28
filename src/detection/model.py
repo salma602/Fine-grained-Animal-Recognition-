@@ -3,7 +3,7 @@ import os
 from ultralytics import YOLO
 
 
-def build_detector(pretrained_weights="yolov8n.pt"):
+def load_detector(weights_path="models/detection/best_bird_detector.pt"):
     """Load pretrained YOLOv8n architecture for single-class bird fine-tuning."""
     # n3ml finetuning l YOLO model
     model = YOLO(pretrained_weights)
