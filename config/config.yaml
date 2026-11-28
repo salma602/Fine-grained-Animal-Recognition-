@@ -82,7 +82,7 @@ segmentation:
 # ---------- Part C (Team 3 / Person 5): single-class bird detection (YOLOv8n) ----------
 detection:
   bbox_format: xyxy
-  dataset_dir: Data/birds-detection
+  dataset_dir: Data/Bird
   yolo_dir: Data/yolo_birds
   yaml_path: Data/birds.yaml
   pretrained_weights: yolov8n.pt
