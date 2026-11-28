@@ -1,0 +1,8 @@
+{
+  "accuracy": 0.81704,
+  "precision": 0.8213126727812664,
+  "recall": 0.8188283605968809,
+  "f1_score": 0.8187049756599625,
+  "mean_episode_accuracy": 0.81704,
+  "average_inference_time_per_query": 0.0007268554189601854
+}

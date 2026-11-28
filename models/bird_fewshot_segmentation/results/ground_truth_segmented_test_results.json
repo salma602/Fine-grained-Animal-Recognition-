@@ -1,0 +1,10 @@
+{
+    "experiment": "Ground Truth Segmented Birds",
+    "accuracy": 0.80216,
+    "precision": 0.8057387589462028,
+    "recall": 0.8054080948663236,
+    "f1": 0.8045890988798059,
+    "mean_episode_accuracy": 0.8021600000000001,
+    "avg_inference_time_per_query": 0.00047948581695556644,
+    "num_test_episodes": 500
+}
