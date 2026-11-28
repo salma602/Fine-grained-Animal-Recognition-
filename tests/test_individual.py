@@ -1,29 +1,27 @@
-
-import os
 import sys
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(PROJECT_ROOT))
+
 import cv2
 import numpy as np
 
-from pathlib import Path
 from tensorflow.keras.applications.resnet50 import preprocess_input
+from src.segmentation.segmentation import load_segmentation_model, segment_image
+from src.segmentation.feature_extraction import load_feature_extractor
+from src.segmentation.evaluation import load_embedding_model
 
-
-# Project paths
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-FEWSHOT_DIR = PROJECT_ROOT / "models" / "bird_fewshot_segmentation"
 
-sys.path.insert(0, str(FEWSHOT_DIR))
+WEIGHTS_DIR = PROJECT_ROOT / "models" / "bird_fewshot_segmentation" / "weights"
 
-from src.segmentation import load_segmentation_model, segment_image
-from src.feature_extraction import load_feature_extractor
-from src.evaluation import load_embedding_model
+SEGMENTATION_MODEL_PATH = WEIGHTS_DIR / "partB_segmenter.keras"
+EMBEDDING_MODEL_PATH = WEIGHTS_DIR / "predicted_segmented_protonet_embedding.keras"
 
+THRESHOLD_PATH = PROJECT_ROOT / "models" / "bird_fewshot_segmentation" / "threshold.txt"
 
-# Model paths
-SEGMENTATION_MODEL_PATH = FEWSHOT_DIR / "weights" / "partB_segmenter.keras"
-EMBEDDING_MODEL_PATH = FEWSHOT_DIR / "weights" / "predicted_segmented_protonet_embedding.keras"
-
-THRESHOLD_PATH = FEWSHOT_DIR / "threshold.txt"
+TEST_IMAGES_DIR = PROJECT_ROOT / "outputs" / "segmentation" / "test_images"
 
 def load_threshold():
     if not THRESHOLD_PATH.is_file():
@@ -158,8 +156,6 @@ def compare_candidates(anchor_path, candidate_paths, threshold=None):
 
 
 if __name__ == "__main__":
-
-    TEST_IMAGES_DIR = FEWSHOT_DIR / "test_images"
 
     anchor_image = TEST_IMAGES_DIR / "anchor.jpg"
 

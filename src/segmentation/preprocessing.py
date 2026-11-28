@@ -2,8 +2,7 @@
 import os
 import cv2
 
-from src.segmentation import segment_image
-
+from .segmentation import segment_image
 IMAGE_EXTENSIONS = (".jpg", ".jpeg", ".png", ".bmp", ".webp")
 
 

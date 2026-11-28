@@ -7,14 +7,14 @@ import numpy as np
 
 # Project paths
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(PROJECT_ROOT))
+
 FEWSHOT_DIR = PROJECT_ROOT / "models" / "bird_fewshot_segmentation"
 DATA_DIR = PROJECT_ROOT / "Data" / "Birds" / "images"
 
-sys.path.insert(0, str(FEWSHOT_DIR))
-
-from src.segmentation import load_segmentation_model, segment_image
-from src.feature_extraction import load_feature_extractor
-from src.evaluation import load_embedding_model
+from src.segmentation.segmentation import load_segmentation_model
+from src.segmentation.feature_extraction import load_feature_extractor
+from src.segmentation.evaluation import load_embedding_model
 
 from test_individual import extract_image_embedding, cosine_similarity
 

@@ -12,8 +12,7 @@ from sklearn.metrics import (
     f1_score
 )
 
-from src.fewshot_model import N_WAY, K_SHOT, EMBEDDING_DIM
-
+from .fewshot_model import N_WAY, K_SHOT, EMBEDDING_DIM
 
 def load_embedding_model(model_path):
     """Load the trained Few-Shot embedding model."""
