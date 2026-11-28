@@ -1,5 +1,6 @@
+
 pytest==9.1.1
-streamlit
+streamlit>=1.37
 numpy
 pandas
 Pillow
@@ -8,11 +9,5 @@ scikit-learn
 matplotlib
 PyYAML
 ultralytics
-streamlit>=1.37
-Pillow
 tensorflow
-numpy
-opencv-python
-scikit-learn
 tqdm
-matplotlib

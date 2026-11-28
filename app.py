@@ -18,6 +18,7 @@ inject_css()
 pages = [
     st.Page("gui/home.py", title="Home", icon=":material/home:", default=True),
     st.Page("gui/pages/1_Animal_Classification.py", title="Animal Classification", icon=":material/category:"),
+    st.Page("gui/pages/5_Segmentation.py", title="Segmentation", icon=":material/layers:"),
     st.Page("gui/pages/2_Bird_Recognition.py", title="Bird Recognition", icon=":material/flutter_dash:"),
     st.Page("gui/pages/3_Cat_Dog_Recognition.py", title="Cat / Dog Recognition", icon=":material/pets:"),
     st.Page("gui/pages/4_Individual_Test.py", title="Individual Test", icon=":material/compare:"),

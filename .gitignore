@@ -37,3 +37,6 @@ outputs/visualizations/*
 # OS
 .DS_Store
 Thumbs.db
+
+# Part B generated masks / segmented images
+# outputs/segmentation/

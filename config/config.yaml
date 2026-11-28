@@ -1,4 +1,3 @@
-
 project:
   name: Fine-Grained Animal Recognition
   python_version: "3.10"
@@ -21,7 +20,7 @@ models:
 
   bird_detection:
     directory: models/detection
-    weights: null
+    weights: models/detection/best_bird_detector.pt
 
   bird_fewshot_detection:
     directory: models/bird_fewshot_detection
@@ -48,6 +47,52 @@ recognition:
     - original
     - segmented
 
+
+# ---------- Part A (Team 1) ----------
+dataset_dir: Data
+models_dir: models
+img_size: 128
+seed: 42
+
+classification:
+  classes: [Birds, Cats, Dogs]
+  max_per_class: 2000
+
+  train_split: 0.70
+  val_split: 0.15
+  test_split: 0.15
+
+  epochs: 30
+  batch_size: 32
+  model_file: classification/partA_classifier.keras
+
+# ---------- Part B (Team 2 / Person 3): multi-class segmentation ----------
+# Label map: 0 = background, 1 = bird, 2 = cat, 3 = dog
+segmentation:
+  img_size: 256              # must be divisible by 16
+  max_per_class: null        # null = use every image that has a mask
+  val_split: 0.20            # remaining 80% is used for training
+  base_filters: 32
+  epochs: 40
+  batch_size: 8
+  learning_rate: 0.001
+  model_file: segmentation/partB_segmenter.keras
+  output_dir: outputs/segmentation   # predicted masks + segmented images
+
+# ---------- Part C (Team 3 / Person 5): single-class bird detection (YOLOv8n) ----------
 detection:
   bbox_format: xyxy
-pip install -r requirements.txt
+  dataset_dir: Data/Bird
+  yolo_dir: Data/yolo_birds
+  yaml_path: Data/birds.yaml
+  pretrained_weights: yolov8n.pt
+  model_file: detection/best_bird_detector.pt
+  output_dir: outputs/detection
+  project_dir: runs
+  run_name: bird_detection
+  crops_dir: Data/cropped_birds
+  img_size: 640
+  epochs: 15
+  batch_size: 32
+  conf: 0.25
+  train_split: 0.80

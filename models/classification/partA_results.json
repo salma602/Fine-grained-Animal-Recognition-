@@ -1,0 +1,13 @@
+{
+  "train_split": 0.7,
+  "val_split": 0.15,
+  "test_split": 0.15,
+  "val_accuracy": 0.7852975495915986,
+  "train_time_s": 1785.6394822597504,
+  "validation_inference_time_s": 2.3350062370300293,
+  "classes": [
+    "Birds",
+    "Cats",
+    "Dogs"
+  ]
+}
