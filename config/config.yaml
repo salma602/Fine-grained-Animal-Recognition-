@@ -20,7 +20,7 @@ models:
 
   bird_detection:
     directory: models/detection
-    weights: null
+    weights: models/detection/best_bird_detector.pt
 
   bird_fewshot_detection:
     directory: models/bird_fewshot_detection
@@ -47,8 +47,6 @@ recognition:
     - original
     - segmented
 
-detection:
-  bbox_format: xyxy
 
 # ---------- Part A (Team 1) ----------
 dataset_dir: Data
@@ -80,3 +78,20 @@ segmentation:
   learning_rate: 0.001
   model_file: segmentation/partB_segmenter.keras
   output_dir: outputs/segmentation   # predicted masks + segmented images
+
+# ---------- Part C (Team 3 / Person 5): single-class bird detection (YOLOv8n) ----------
+detection:
+  bbox_format: xyxy
+  dataset_dir: Data/birds-detection
+  yolo_dir: Data/yolo_birds
+  yaml_path: Data/birds.yaml
+  pretrained_weights: yolov8n.pt
+  model_file: detection/best_bird_detector.pt
+  output_dir: outputs/detection
+  project_dir: runs
+  run_name: bird_detection
+  img_size: 640
+  epochs: 15
+  batch_size: 32
+  conf: 0.25
+  train_split: 0.80
