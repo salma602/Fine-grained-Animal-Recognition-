@@ -10,3 +10,4 @@ PyYAML
 ultralytics
 streamlit>=1.37
 Pillow
+ultralytics
