@@ -90,6 +90,7 @@ detection:
   output_dir: outputs/detection
   project_dir: runs
   run_name: bird_detection
+  crops_dir: Data/cropped_birds
   img_size: 640
   epochs: 15
   batch_size: 32
