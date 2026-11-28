@@ -121,6 +121,9 @@ def main(config_path=None):
         "train_time_s": train_time,
         "train_time_min": total,
         "val_inference_time_s": val_inference_time,
+        "val_inference_time_per_image_s": (
+            metrics.speed["preprocess"] + metrics.speed["inference"] + metrics.speed["postprocess"]
+        ) / 1000,
         "validation": {
             "mAP50": map50,
             "mAP50_95": map50_95,
