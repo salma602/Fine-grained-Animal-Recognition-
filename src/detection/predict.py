@@ -69,7 +69,6 @@ def draw_detection(image_bgr, box, color=(0, 255, 0), thickness=3):
 
 
 
-
 class BirdDetector:
     """Wrapper with a .predict(image_bgr) method, as AnimalPipeline expects."""
 
