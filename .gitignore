@@ -40,3 +40,7 @@ Thumbs.db
 
 # Part B generated masks / segmented images
 # outputs/segmentation/
+
+# part C detection training 
+runs/
+*.cache
