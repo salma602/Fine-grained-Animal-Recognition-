@@ -111,6 +111,9 @@ def show_metrics():
             info.append(("Epochs run", results["epochs_run"]))
         if results.get("train_time_min") is not None:
             info.append(("Training time", f"{results['train_time_min']:.1f} min"))
+        if results.get("val_inference_time_per_image_s") is not None:
+            info.append(("Inference / image",
+                         f"{results['val_inference_time_per_image_s'] * 1000:.1f} ms"))
         if info:
             st.write("")
             step_label("Training setup")
