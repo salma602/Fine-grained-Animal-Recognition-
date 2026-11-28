@@ -48,7 +48,8 @@ def load_detection_dataset(cfg=None):
 
     image_dir = os.path.join(Data, "images")
     bboxes_dir = os.path.join(Data, "bboxes")
-
+    
+    shutil.rmtree(YOLO_DIR, ignore_errors=True)
     for split in ["train", "val"]:
         os.makedirs(f"{YOLO_DIR}/images/{split}", exist_ok=True)
         os.makedirs(f"{YOLO_DIR}/labels/{split}", exist_ok=True)
@@ -76,8 +77,7 @@ def load_detection_dataset(cfg=None):
         )
 
     # Train w Validation split
-    random.seed(seed)
-    random.shuffle(pairs)
+   random.Random(seed).shuffle(pairs)
     split_idx = int(train_split * len(pairs))
     splits = {"train": pairs[:split_idx], "val": pairs[split_idx:]}
 
