@@ -71,6 +71,12 @@ def show_fewshot_results(output=None):
         "The threshold is experimental, not a guaranteed accuracy."
     )
 
+    best = output.get("best_match")
+    if best:
+        st.success(f"Best match: {best}")
+    else:
+        st.info("No match: the reference is not similar to any of the images.")
+
     if anchor["bird_share"] < LOW_BIRD_SHARE:
         st.warning("Reference image: " + _LOW_BIRD_MESSAGE)
 

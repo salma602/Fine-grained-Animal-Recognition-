@@ -13,17 +13,18 @@ import numpy as np
 import tensorflow as tf
 
 from src.utils.config import load_config
+from src.utils.model_paths import segmenter_path  # noqa: F401  (TF-free; re-exported here)
 from src.segmentation.model import SparseCEDiceLoss  # noqa: F401  (registers the loss for load_model)
 
 _cache = {}
 
 
 def _load_model(cfg):
-    path = os.path.join(cfg["models_dir"], cfg["segmentation"]["model_file"])
+    path = segmenter_path(cfg)
     if path not in _cache:
         if not os.path.exists(path):
             raise FileNotFoundError(f"Segmentation model not found: {path}. Run python -m src.segmentation.train first.")
-        _cache[path] = tf.keras.models.load_model(path)
+        _cache[path] = tf.keras.models.load_model(path, compile=False)  # inference only
     return _cache[path]
 
 

@@ -47,8 +47,8 @@ CLASS_COLORS_RGB = {
 # ------------------------------------------------------------------
 
 def model_path():
-    cfg = load_config()
-    return os.path.join(cfg["models_dir"], cfg["segmentation"]["model_file"])
+    from src.utils.model_paths import segmenter_path
+    return segmenter_path(load_config())
 
 
 def model_available():

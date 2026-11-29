@@ -16,7 +16,7 @@ Fine-Grained-Animal-Recognition-/
 │
 ├── models/bird_fewshot_segmentation/
 │   ├── weights/
-│   │   ├── partB_segmenter.keras
+│   │   ├── U-Net_segmenter.keras
 │   │   └── predicted_segmented_protonet_embedding.keras
 │   ├── threshold.txt
 │   └── README.md
@@ -29,8 +29,8 @@ Fine-Grained-Animal-Recognition-/
 │   ├── evaluation.py
 │   └── Bird_FewShot_Original_vs_Segmented (1).ipynb
 │
-├── tests/
-│   ├── test_individual.py
+├── scripts/
+│   ├── individual_test.py
 │   └── calibrate_threshold.py
 │
 ├── gui/
@@ -63,7 +63,7 @@ Fine-Grained-Animal-Recognition-/
 
 ## Models
 
-- Segmentation model: `partB_segmenter.keras`
+- Segmentation model: `U-Net_segmenter.keras`
 - Few-shot embedding model: `predicted_segmented_protonet_embedding.keras`
 - Feature extractor: ResNet50 pretrained on ImageNet.
 
@@ -83,29 +83,23 @@ streamlit run app.py
 
 Each image is shown with its segmented bird, its cosine similarity (a raw score, not a probability), and the result: Potential Match or No Match.
 
-The GUI code is in `gui/components/bird_fewshot_service.py` (models and calculation) and `gui/components/bird_fewshot_display.py` (display). The service uses the same steps and the same threshold as `tests/test_individual.py`.
+The matching logic is in `src/recognition/bird_matching.py` (no GUI code, shared with the test script). The GUI only wraps it: `gui/components/bird_fewshot_service.py` (model caching, bytes/RGB conversion) and `gui/components/bird_fewshot_display.py` (display).
 
 ## Individual Testing
 
-The individual test script is located at:
-
-```text
-tests/test_individual.py
-```
-
-To run it, activate the project virtual environment and execute the following command from the repository root:
-
 ```bash
-python tests/test_individual.py
+python scripts/individual_test.py --anchor anchor.jpg --candidates unseen_folder/
+python scripts/individual_test.py --anchor anchor.jpg --candidates c1.jpg c2.jpg --output results/
 ```
+
+`--candidates` takes image files and/or folders. With no arguments the script runs the samples in `outputs/segmentation/test_images/`.
 
 The script:
-- Takes one anchor image and multiple candidate images (from `outputs/segmentation/test_images/`).
-- Segments each image.
-- Extracts embeddings.
-- Calculates cosine similarity.
+- Segments the anchor and every candidate with `models/segmentation/U-Net_segmenter.keras` (bird class only).
+- Extracts embeddings and calculates cosine similarity.
 - Ranks candidates by similarity.
-- Uses the threshold stored in `threshold.txt` to report Potential Match or No Match.
+- Reports the best match, or **no match** if no candidate reaches the threshold in `threshold.txt` (override with `--threshold`).
+- With `--output`, saves `results.json` and the segmented images.
 
 ## Threshold
 
@@ -117,7 +111,7 @@ models/bird_fewshot_segmentation/threshold.txt
 
 Current threshold: `0.4850`
 
-It was calibrated with `tests/calibrate_threshold.py`, using positive and negative image pairs from 19 validation classes. It is an experimental decision threshold, not a guaranteed classification accuracy.
+It was calibrated with `scripts/calibrate_threshold.py`, using positive and negative image pairs from 19 validation classes. It is an experimental decision threshold, not a guaranteed classification accuracy.
 
 ## Experimental Results
 

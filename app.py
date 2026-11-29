@@ -23,6 +23,7 @@ pages = [
     st.Page("gui/pages/2_Bird_Recognition.py", title="Bird Recognition", icon=":material/flutter_dash:"),
     st.Page("gui/pages/3_Cat_Dog_Recognition.py", title="Cat / Dog Recognition", icon=":material/pets:"),
     st.Page("gui/pages/4_Individual_Test.py", title="Individual Test", icon=":material/compare:"),
+    st.Page("gui/pages/7_Integrated_Test.py", title="Integrated Test", icon=":material/account_tree:"),
 ]
 
 if NAV_POSITION == "top":

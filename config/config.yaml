@@ -76,7 +76,7 @@ segmentation:
   epochs: 40
   batch_size: 8
   learning_rate: 0.001
-  model_file: segmentation/partB_segmenter.keras
+  model_file: segmentation/U-Net_segmenter.keras
   output_dir: outputs/segmentation   # predicted masks + segmented images
 
 # ---------- Part C (Team 3 / Person 5): single-class bird detection (YOLOv8n) ----------
@@ -96,3 +96,23 @@ detection:
   batch_size: 32
   conf: 0.25
   train_split: 0.80
+
+
+# ---------- Part D / E: subclass recognition (used by scripts/integrated_test.py) ----------
+# Paths are relative to models/ unless noted. Missing files do not stop the pipeline:
+# that branch reports "unknown" and says which file is missing.
+bird_recognition:
+  support_dir: Data/Bird/images   # labelled images, one folder per species (builds the prototypes)
+  k_shot: 5
+  detection:                      # Part D (a): recognition from the detected bird crop
+    embedding_model: bird_fewshot_detection/weights/detection_protonet_embedding.keras
+    prototypes: bird_fewshot_detection/prototypes.npz
+  segmentation:                   # Part D (b): recognition from the segmented bird
+    embedding_model: bird_fewshot_segmentation/weights/predicted_segmented_protonet_embedding.keras
+    prototypes: bird_fewshot_segmentation/prototypes.npz
+
+cat_dog_recognition:              # Part E
+  model_file: cat_dog_recognition/cat_dog_classifier.keras
+  class_names_file: cat_dog_recognition/class_names.json   # JSON list of breed names, in output order
+  img_size: 224
+  input: segmented                # "segmented" (project requirement for the test) or "original"

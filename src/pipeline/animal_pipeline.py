@@ -67,6 +67,18 @@ class AnimalPipeline:
 
     def _process_bird(self, image, result, segmentation, mode):
 
+        if mode == "both":
+            # Integrated test: recognise the detected crop AND the segmented bird.
+            # fine_grained_recognition = {"detection": [...], "segmentation": {...}}
+            by_detection = self._process_bird(image, {}, segmentation, "detection")
+            by_segmentation = self._process_bird(image, {}, segmentation, "segmentation")
+            result["detection"] = by_detection["detection"]
+            result["fine_grained_recognition"] = {
+                "detection": by_detection["fine_grained_recognition"],
+                "segmentation": by_segmentation["fine_grained_recognition"],
+            }
+            return result
+
         if mode == "detection":
 
             if self.detector is None:
@@ -114,7 +126,7 @@ class AnimalPipeline:
             )
 
         else:
-            raise ValueError("Bird mode must be detection or segmentation.")
+            raise ValueError("Bird mode must be detection, segmentation or both.")
 
         return result
 
