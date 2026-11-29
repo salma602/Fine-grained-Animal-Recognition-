@@ -4,7 +4,8 @@ Pure logic, no GUI. Used by scripts/individual_test.py and by the Streamlit page
 (through gui/components/bird_fewshot_service.py), so both give the same answer.
 
     segment (bird class only) -> ResNet50 features -> ProtoNet embedding
-    -> cosine similarity -> compare with models/bird_fewshot_segmentation/threshold.txt
+    -> subtract the mean prototype (mean centring) -> cosine similarity
+    -> compare with models/bird_fewshot_segmentation/threshold.txt
 
     matcher = BirdMatcher()
     out = matcher.compare(anchor_bgr, [("c1.jpg", img1), ("c2.jpg", img2)])
@@ -24,7 +25,7 @@ from src.utils.config import PROJECT_ROOT, load_config
 FEWSHOT_DIR = Path(PROJECT_ROOT) / "models" / "bird_fewshot_segmentation"
 EMBEDDING_MODEL_PATH = FEWSHOT_DIR / "weights" / "predicted_segmented_protonet_embedding.keras"
 THRESHOLD_PATH = FEWSHOT_DIR / "threshold.txt"
-
+PROTOTYPES_PATH = FEWSHOT_DIR / "prototypes.npz"  # source of the mean embedding used for centring
 MATCH_LABEL = "Potential Match"
 NO_MATCH_LABEL = "No Match"
 
@@ -43,7 +44,7 @@ def segmenter_model_path():
 
 def missing_files():
     """Paths of required files that do not exist (empty list = all good)."""
-    required = (segmenter_model_path(), EMBEDDING_MODEL_PATH, THRESHOLD_PATH)
+    required = (segmenter_model_path(), EMBEDDING_MODEL_PATH, THRESHOLD_PATH, PROTOTYPES_PATH)
     return [str(path) for path in required if not Path(path).is_file()]
 
 
@@ -53,6 +54,24 @@ def load_threshold():
         raise FileNotFoundError(f"Threshold file not found: {THRESHOLD_PATH}")
     return float(THRESHOLD_PATH.read_text().strip())
 
+def load_embedding_mean(expected_dim=None):
+    """Mean of the species prototypes in prototypes.npz: the offset shared by all embeddings.
+
+    Subtracted in BirdMatcher.embed(). threshold.txt must be calibrated with the same mean
+    (scripts/calibrate_threshold.py does this automatically).
+    """
+    if not PROTOTYPES_PATH.is_file():
+        raise FileNotFoundError(f"Prototypes file not found: {PROTOTYPES_PATH}")
+    with np.load(PROTOTYPES_PATH, allow_pickle=False) as data:
+        vectors = np.asarray(data["vectors"], dtype=np.float64)
+    if vectors.ndim != 2 or vectors.shape[0] == 0 or not np.isfinite(vectors).all():
+        raise ValueError(f"Unusable prototypes in {PROTOTYPES_PATH}: shape {vectors.shape}")
+    if expected_dim is not None and vectors.shape[1] != expected_dim:
+        raise ValueError(
+            f"{PROTOTYPES_PATH} has {vectors.shape[1]}-d vectors but the embedding model "
+            f"outputs {expected_dim}-d: the prototypes were built with a different model."
+        )
+    return vectors.mean(axis=0)
 
 def read_image(path):
     image = cv2.imread(str(path))
@@ -95,6 +114,7 @@ class BirdMatcher:
         self.segmenter = segmenter
         self.feature_extractor = feature_extractor
         self.embedding_model = embedding_model
+        self.embedding_mean = None  # mean prototype (centring offset), loaded in load()
 
     def load(self):
         missing = missing_files()
@@ -111,11 +131,13 @@ class BirdMatcher:
             self.feature_extractor = load_feature_extractor()
         if self.embedding_model is None:
             self.embedding_model = load_embedding_model(str(EMBEDDING_MODEL_PATH))
+        if self.embedding_mean is None:
+            self.embedding_mean = load_embedding_mean(self.embedding_model.output_shape[-1])
         return self
 
     def _ensure_loaded(self):
-        if None in (self.segmenter, self.feature_extractor, self.embedding_model):
-            self.load()
+        if None in (self.segmenter, self.feature_extractor, self.embedding_model) or self.embedding_mean is None:
+           self.load()
 
     def embed(self, image_bgr):
         """Return (embedding, segmented_bgr, bird_share) for one BGR image."""
@@ -132,8 +154,8 @@ class BirdMatcher:
         rgb = cv2.cvtColor(segmented, cv2.COLOR_BGR2RGB)
         batch = cv2.resize(rgb, (224, 224)).astype(np.float32)[None]
         features = self.feature_extractor.predict(preprocess_input(batch), verbose=0)
-        embedding = self.embedding_model.predict(features, verbose=0)
-        return embedding[0], segmented, bird_share
+        embedding = self.embedding_model.predict(features, verbose=0)[0]
+        return embedding - self.embedding_mean, segmented, bird_share
 
     def compare(self, anchor, candidates, threshold=None):
         """Compare one anchor with N candidates.

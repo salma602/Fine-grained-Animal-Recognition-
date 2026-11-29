@@ -82,7 +82,7 @@ segmentation:
 # ---------- Part C (Team 3 / Person 5): single-class bird detection (YOLOv8n) ----------
 detection:
   bbox_format: xyxy
-  dataset_dir: Data/Bird
+  dataset_dir: Data/Birds
   yolo_dir: Data/yolo_birds
   yaml_path: Data/birds.yaml
   pretrained_weights: yolov8n.pt
@@ -102,7 +102,7 @@ detection:
 # Paths are relative to models/ unless noted. Missing files do not stop the pipeline:
 # that branch reports "unknown" and says which file is missing.
 bird_recognition:
-  support_dir: Data/Bird/images   # labelled images, one folder per species (builds the prototypes)
+  support_dir: Data/Birds/images   # labelled images, one folder per species (builds the prototypes)
   k_shot: 5
   detection:                      # Part D (a): recognition from the detected bird crop
     embedding_model: bird_fewshot_detection/weights/detection_protonet_embedding.keras
