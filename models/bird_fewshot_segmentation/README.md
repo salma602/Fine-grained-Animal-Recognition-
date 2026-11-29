@@ -5,46 +5,52 @@ This module implements the segmented bird few-shot recognition branch.
 
 It uses a trained multi-class segmentation model to isolate the bird from the background, extracts image features, and uses a few-shot embedding model to compare bird images.
 
+It is a **few-shot matching** system: it checks whether candidate bird images look like an anchor (reference) image. It is not a fully automatic species classifier.
+
 ## Project Structure
 
+The files of this branch are spread over the shared project structure:
+
 ```text
-bird_fewshot_segmentation/
+Fine-Grained-Animal-Recognition-/
 │
-├── notebooks/
-│   └── Bird_FewShot_Original_vs_Segmented (1).ipynb
+├── models/bird_fewshot_segmentation/
+│   ├── weights/
+│   │   ├── partB_segmenter.keras
+│   │   └── predicted_segmented_protonet_embedding.keras
+│   ├── threshold.txt
+│   └── README.md
 │
-├── src/
+├── src/segmentation/
 │   ├── segmentation.py
 │   ├── preprocessing.py
 │   ├── feature_extraction.py
 │   ├── fewshot_model.py
-│   └── evaluation.py
+│   ├── evaluation.py
+│   └── Bird_FewShot_Original_vs_Segmented (1).ipynb
 │
-├── weights/
-│   ├── partB_segmenter.keras
-│   └── predicted_segmented_protonet_embedding.
-├── results/
-│   ├── original_test_results.json
-│   ├── predicted_segmented_test_results.json
-│   ├── ground_truth_segmented_test_results.json
-│   ├── predicted_segmented_training_log.json
-│   ├── ground_truth_segmented_training_log.json
-│   └── test_episode_plan.json
-keras
+├── tests/
+│   ├── test_individual.py
+│   └── calibrate_threshold.py
 │
-├── test_images/
-│   ├── anchor.jpg
-│   ├── candidate1.jpg
-│   ├── candidate2.jpg
-│   └── candidate3.jpg
+├── gui/
+│   ├── pages/4_Individual_Test.py
+│   └── components/
+│       ├── bird_fewshot_service.py
+│       └── bird_fewshot_display.py
 │
-├── test_output/
-│   ├── predicted_mask.png
-│   └── segmented_bird.jpg
-│
-├── threshold.txt
-└── README.md
+└── outputs/segmentation/
+    ├── original_test_results.json
+    ├── predicted_segmented_test_results.json
+    ├── ground_truth_segmented_test_results.json
+    ├── predicted_segmented_training_log.json
+    ├── ground_truth_segmented_training_log.json
+    ├── test_episode_plan.json
+    ├── test_images/        (anchor.jpg, candidate1-3.jpg)
+    └── test_output/        (predicted_mask.png, segmented_bird.jpg)
 ```
+
+`src/segmentation/` is shared with the multi-class segmentation branch (`dataset.py`, `model.py`, `predict.py`, `postprocess.py`, ...). Those files belong to the other team and are not part of this branch.
 
 ## Workflow
 
@@ -53,13 +59,31 @@ keras
 3. **Feature Extraction:** Use a pretrained ResNet50 model to extract 2048-dimensional image features.
 4. **Few-Shot Embedding:** Pass the extracted features through the trained embedding model to obtain 256-dimensional embeddings.
 5. **Similarity Comparison:** Calculate cosine similarity between the anchor image and candidate images.
-6. **Matching Decision:** Compare similarity scores with the calibrated threshold to identify potential matches.
+6. **Matching Decision:** Compare similarity scores with the calibrated threshold to identify potential matches (**Potential Match** / **No Match**).
 
 ## Models
 
 - Segmentation model: `partB_segmenter.keras`
 - Few-shot embedding model: `predicted_segmented_protonet_embedding.keras`
 - Feature extractor: ResNet50 pretrained on ImageNet.
+
+The `*.keras` files are ignored by git (see `.gitignore`), so they must be shared separately and placed in `models/bird_fewshot_segmentation/weights/`.
+
+## Streamlit GUI
+
+The pipeline is available in the existing Streamlit app, on the **Individual Test** page:
+
+```bash
+streamlit run app.py
+```
+
+1. Upload one reference (anchor) image.
+2. Upload one or more images to compare.
+3. Click **Run individual test**.
+
+Each image is shown with its segmented bird, its cosine similarity (a raw score, not a probability), and the result: Potential Match or No Match.
+
+The GUI code is in `gui/components/bird_fewshot_service.py` (models and calculation) and `gui/components/bird_fewshot_display.py` (display). The service uses the same steps and the same threshold as `tests/test_individual.py`.
 
 ## Individual Testing
 
@@ -76,7 +100,7 @@ python tests/test_individual.py
 ```
 
 The script:
-- Takes one anchor image and multiple candidate images.
+- Takes one anchor image and multiple candidate images (from `outputs/segmentation/test_images/`).
 - Segments each image.
 - Extracts embeddings.
 - Calculates cosine similarity.
@@ -88,12 +112,12 @@ The script:
 The calibrated threshold is stored in:
 
 ```text
-threshold.txt
+models/bird_fewshot_segmentation/threshold.txt
 ```
 
 Current threshold: `0.4850`
 
-It was calibrated using positive and negative image pairs from 19 validation classes. It is an experimental decision threshold, not a guaranteed classification accuracy.
+It was calibrated with `tests/calibrate_threshold.py`, using positive and negative image pairs from 19 validation classes. It is an experimental decision threshold, not a guaranteed classification accuracy.
 
 ## Experimental Results
 
@@ -115,11 +139,12 @@ Install the project dependencies using:
 pip install -r requirements.txt
 ```
 
-The project uses Python, TensorFlow, OpenCV, NumPy, and scikit-learn.
+The project uses Python, TensorFlow, OpenCV, NumPy, scikit-learn, and Streamlit.
 
 ## Notes
 
-- The segmentation model is provided by the multi-class segmentation branch.
+- The segmentation model is provided by the multi-class segmentation branch. This branch keeps only the bird class (label 1) from its predicted mask.
 - The notebook contains the experiments comparing original, predicted segmented, and ground-truth segmented images.
-- The `test_images` folder contains sample images for individual testing.
-- The `test_output` folder contains sample segmentation outputs.
+- The `outputs/segmentation/test_images` folder contains sample images for individual testing.
+- The `outputs/segmentation/test_output` folder contains sample segmentation outputs.
+- The first run downloads the ImageNet weights of ResNet50, so it needs an internet connection.

@@ -1,13 +1,12 @@
 
 import streamlit as st
 
-from gui.components.result_display import show_pending_status
+from gui.components import bird_fewshot_service as svc
+from gui.components.bird_fewshot_display import show_fewshot_results
 from gui.styles import (
     page_header,
-    step_label,
-    model_not_connected_toast
+    step_label
 )
-
 
 page_header(
     "🔍",
@@ -80,6 +79,25 @@ with right:
 st.divider()
 
 
+# Keep the latest result across reruns (Streamlit reruns the whole page on every click)
+if "fewshot_output" not in st.session_state:
+    st.session_state.fewshot_output = None
+    st.session_state.fewshot_inputs_id = None
+
+
+def _uploads_id(anchor_file, query_files):
+    """Fingerprint of the current uploads, so an old result is never shown for new images."""
+    if anchor_file is None or not query_files:
+        return None
+    return (
+        (anchor_file.name, hash(anchor_file.getvalue())),
+        tuple((f.name, hash(f.getvalue())) for f in query_files),
+    )
+
+
+current_id = _uploads_id(anchor, queries)
+
+
 if st.button(
     "Run individual test",
     type="primary"
@@ -95,15 +113,28 @@ if st.button(
 
     else:
 
-        model_not_connected_toast(
-            "few-shot recognition model"
-        )
+        try:
+            with st.spinner("Comparing images..."):
+                st.session_state.fewshot_output = svc.compare_images(
+                    (anchor.name, anchor.getvalue()),
+                    [(f.name, f.getvalue()) for f in queries],
+                )
+            st.session_state.fewshot_inputs_id = current_id
+            st.success("Comparison completed successfully!")
+        except ImportError:
+            st.error("TensorFlow is not installed. Run: pip install tensorflow")
+        except Exception as e:
+            st.error(f"Comparison failed: {e}")
 
+
+# Show the stored result only if it belongs to the images currently uploaded
+output = (
+    st.session_state.fewshot_output
+    if current_id is not None
+    and st.session_state.fewshot_inputs_id == current_id
+    else None
+)
 
 with st.container(border=True):
 
-    step_label("Comparison results")
-
-    show_pending_status(
-        "Similarity scores and Match / No match results will appear here."
-    )
+    show_fewshot_results(output)

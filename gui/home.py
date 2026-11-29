@@ -1,5 +1,7 @@
 import streamlit as st
 
+from gui.components import bird_fewshot_service as fewshot_svc
+
 st.markdown(
     '<div class="hero">'
     '<div class="hero-title">Fine-Grained Animal Recognition</div>'
@@ -69,20 +71,55 @@ with left:
         """
     )
 
+def _status_panel(title, subtitle, pending=False):
+    """One status panel as a single-line HTML string."""
+    if pending:
+        # styles.py also uses the class "pending" for the empty-result box (it adds
+        # padding and a border), which inflates the dot. Reset those on the dot only.
+        dot = (
+            '<span class="status-dot pending" '
+            'style="padding:0;border:0;border-radius:50%"></span>'
+        )
+    else:
+        dot = '<span class="status-dot"></span>'
+
+    return (
+        '<div class="status-panel">'
+        f'{dot}'
+        f'<div><div class="status-title">{title}</div>'
+        f'<div class="status-subtitle">{subtitle}</div></div>'
+        '</div>'
+    )
+
 with right:
     st.markdown("### System status")
-    st.markdown(
-        """
-        <div class="status-panel">
-          <span class="status-dot"></span>
-          <div><div class="status-title">Interface ready</div>
-          <div class="status-subtitle">You can upload and preview images.</div></div>
-        </div>
-        <div class="status-panel">
-          <span class="status-dot pending"></span>
-          <div><div class="status-title">Models not connected</div>
-          <div class="status-subtitle">Results appear once the models are integrated.</div></div>
-        </div>
-        """,
-        unsafe_allow_html=True,
+
+    panels = [
+        _status_panel("Interface ready", "You can upload and preview images."),
+    ]
+
+    if fewshot_svc.models_available():
+        panels.append(
+            _status_panel(
+                "Few-shot matching ready",
+                "Available in the Individual Test page.",
+            )
+        )
+    else:
+        panels.append(
+            _status_panel(
+                "Few-shot models missing",
+                "Model files were not found in models/bird_fewshot_segmentation/.",
+                pending=True,
+            )
+        )
+
+    panels.append(
+        _status_panel(
+            "Other models not connected",
+            "Results appear once the models are integrated.",
+            pending=True,
+        )
     )
+
+    st.markdown("".join(panels), unsafe_allow_html=True)
