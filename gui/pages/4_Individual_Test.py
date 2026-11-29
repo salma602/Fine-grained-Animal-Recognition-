@@ -1,140 +1,308 @@
 
 import streamlit as st
 
-from gui.components import bird_fewshot_service as svc
-from gui.components.bird_fewshot_display import show_fewshot_results
-from gui.styles import (
-    page_header,
-    step_label
-)
+from gui.components import individual_test_service as new_svc
+from gui.components import original_individual_test_service as old_svc
+from gui.styles import page_header, step_label
+
 
 page_header(
     "🔍",
     "Individual Bird Test",
-    "Check whether new bird images match a reference image, "
-    "even for categories the model has never seen."
+    "Compare reference birds with candidate images."
 )
 
 
-left, right = st.columns(2, gap="medium")
+# --------------------------------------------------
+# Choose testing method
+# --------------------------------------------------
 
+step_label("Choose testing method")
+
+test_method = st.radio(
+    "Testing approach",
+    [
+        "Original - Segmentation + ProtoNet",
+        "New - YOLO + ResNet50 + ProtoNet"
+    ],
+    horizontal=False,
+    key="individual_test_method"
+)
+
+if test_method.startswith("Original"):
+    st.info(
+        "Uses the original segmentation-based bird matching "
+        "pipeline with cosine similarity."
+    )
+else:
+    st.info(
+        "Uses YOLO for bird detection, followed by ResNet50 "
+        "features and the new embedding model."
+    )
+
+
+st.divider()
+
+
+# --------------------------------------------------
+# Upload images
+# --------------------------------------------------
+
+left, right = st.columns(2, gap="medium")
 
 with left:
 
     with st.container(border=True):
 
-        step_label(
-            "1. Reference image",
-            "The bird you want to compare against."
+        step_label("1. Reference folder")
+
+        references_upload = st.file_uploader(
+            "Select reference images",
+            type=["jpg", "jpeg", "png", "webp"],
+            accept_multiple_files=True,
+            key="individual_references"
         )
 
-        anchor = st.file_uploader(
-            "Reference image",
-            type=["jpg", "jpeg", "png"],
-            key="anchor",
-            label_visibility="collapsed"
-        )
-
-        if anchor is not None:
-
-            st.image(
-                anchor,
-                caption="Reference image",
-                width=260
+        if references_upload:
+            st.write(
+                f"Selected references: {len(references_upload)}"
             )
+
+            cols = st.columns(3)
+
+            for i, img in enumerate(references_upload):
+                with cols[i % 3]:
+                    st.image(
+                        img,
+                        caption=img.name,
+                        width=130
+                    )
 
 
 with right:
 
     with st.container(border=True):
 
-        step_label(
-            "2. Images to compare",
-            "You can add several images at once."
-        )
+        step_label("2. Candidate images")
 
         queries = st.file_uploader(
-            "Images to compare",
-            type=["jpg", "jpeg", "png"],
+            "Candidate images",
+            type=["jpg", "jpeg", "png", "webp"],
             accept_multiple_files=True,
-            key="queries",
-            label_visibility="collapsed"
+            key="individual_candidates"
         )
 
         if queries:
+            st.write(
+                f"Selected candidates: {len(queries)}"
+            )
 
             cols = st.columns(3)
 
             for i, img in enumerate(queries):
-
                 with cols[i % 3]:
-
                     st.image(
                         img,
-                        caption=f"Image {i + 1}",
-                        width=170
+                        caption=img.name,
+                        width=130
                     )
 
 
 st.divider()
 
 
-# Keep the latest result across reruns (Streamlit reruns the whole page on every click)
-if "fewshot_output" not in st.session_state:
-    st.session_state.fewshot_output = None
-    st.session_state.fewshot_inputs_id = None
+# --------------------------------------------------
+# Run selected method
+# --------------------------------------------------
 
+if st.button("Run Individual Test", type="primary"):
 
-def _uploads_id(anchor_file, query_files):
-    """Fingerprint of the current uploads, so an old result is never shown for new images."""
-    if anchor_file is None or not query_files:
-        return None
-    return (
-        (anchor_file.name, hash(anchor_file.getvalue())),
-        tuple((f.name, hash(f.getvalue())) for f in query_files),
-    )
-
-
-current_id = _uploads_id(anchor, queries)
-
-
-if st.button(
-    "Run individual test",
-    type="primary"
-):
-
-    if anchor is None:
-
-        st.error("Upload a reference image to continue.")
+    if not references_upload:
+        st.error("Upload at least one reference image.")
 
     elif not queries:
-
-        st.error("Upload at least one image to compare.")
+        st.error("Upload candidate images first.")
 
     else:
 
+        references = [
+            (img.name, img.getvalue())
+            for img in references_upload
+        ]
+
+        candidates = [
+            (img.name, img.getvalue())
+            for img in queries
+        ]
+
         try:
-            with st.spinner("Comparing images..."):
-                st.session_state.fewshot_output = svc.compare_images(
-                    (anchor.name, anchor.getvalue()),
-                    [(f.name, f.getvalue()) for f in queries],
-                )
-            st.session_state.fewshot_inputs_id = current_id
-            st.success("Comparison completed successfully!")
-        except ImportError:
-            st.error("TensorFlow is not installed. Run: pip install tensorflow")
+
+            # ------------------------------------------
+            # Original method
+            # ------------------------------------------
+
+            if test_method.startswith("Original"):
+
+                with st.spinner(
+                    "Running original matching pipeline..."
+                ):
+
+                    all_outputs = old_svc.compare_images(
+                        references,
+                        candidates
+                    )
+
+                st.success("Original comparisons completed!")
+
+                for index, output in enumerate(all_outputs, start=1):
+
+                    with st.expander(
+                        f"Reference {index}: "
+                        f"{output['anchor']['name']}",
+                        expanded=True
+                    ):
+
+                        st.subheader("Reference bird")
+
+                        st.image(
+                            output["anchor"]["segmented"],
+                            caption="Segmented reference bird",
+                            width=250
+                        )
+
+                        st.write(
+                            f"Bird coverage: "
+                            f"{output['anchor']['bird_share'] * 100:.2f}%"
+                        )
+
+                        st.subheader("Comparison results")
+
+                        st.caption(
+                            f"Cosine similarity threshold: "
+                            f"{output['threshold']:.4f}"
+                        )
+
+                        if output["best_match"]:
+                            st.success(
+                                f"Best match: {output['best_match']}"
+                            )
+                        else:
+                            st.warning("No matching bird found.")
+
+                        for rank, item in enumerate(
+                            output["results"], start=1
+                        ):
+
+                            with st.container(border=True):
+
+                                col1, col2 = st.columns([1, 2])
+
+                                with col1:
+                                    st.image(
+                                        item["segmented"],
+                                        caption="Segmented bird",
+                                        width=180
+                                    )
+
+                                with col2:
+
+                                    st.markdown(
+                                        f"**Rank {rank}: {item['name']}**"
+                                    )
+
+                                    st.write(
+                                        f"Similarity: "
+                                        f"{item['similarity']:.4f}"
+                                    )
+
+                                    st.write(
+                                        f"Bird coverage: "
+                                        f"{item['bird_share'] * 100:.2f}%"
+                                    )
+
+                                    if item["is_match"]:
+                                        st.success(item["status"])
+                                    else:
+                                        st.warning(item["status"])
+
+
+            # ------------------------------------------
+            # New method
+            # ------------------------------------------
+
+            else:
+
+                with st.spinner(
+                    "Running YOLO-based matching pipeline..."
+                ):
+
+                    all_outputs = new_svc.compare_images(
+                        references,
+                        candidates
+                    )
+
+                st.success("New comparisons completed!")
+
+                for index, output in enumerate(all_outputs, start=1):
+
+                    with st.expander(
+                        f"Reference {index}: "
+                        f"{output['anchor']['name']}",
+                        expanded=True
+                    ):
+
+                        st.subheader("Reference bird")
+
+                        st.image(
+                            output["anchor"]["crop"],
+                            caption="Detected reference bird",
+                            width=250
+                        )
+
+                        st.subheader("Comparison results")
+
+                        st.caption(
+                            f"Distance threshold: {output['threshold']}"
+                        )
+
+                        if output["best_match"]:
+                            st.success(
+                                f"Best match: {output['best_match']}"
+                            )
+                        else:
+                            st.warning("No matching bird found.")
+
+                        for rank, item in enumerate(
+                            output["results"], start=1
+                        ):
+
+                            with st.container(border=True):
+
+                                col1, col2 = st.columns([1, 2])
+
+                                with col1:
+                                    st.image(
+                                        item["crop"],
+                                        caption="Detected bird",
+                                        width=180
+                                    )
+
+                                with col2:
+
+                                    st.markdown(
+                                        f"**Rank {rank}: {item['name']}**"
+                                    )
+
+                                    st.write(
+                                        f"Distance: {item['distance']:.3f}"
+                                    )
+
+                                    if item["is_match"]:
+                                        st.success("Potential Match")
+                                    else:
+                                        st.warning("No Match")
+
         except Exception as e:
-            st.error(f"Comparison failed: {e}")
-
-
-# Show the stored result only if it belongs to the images currently uploaded
-output = (
-    st.session_state.fewshot_output
-    if current_id is not None
-    and st.session_state.fewshot_inputs_id == current_id
-    else None
-)
-
-with st.container(border=True):
-
-    show_fewshot_results(output)
+            st.error(
+                f"Individual test failed: {e}"
+            )

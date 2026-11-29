@@ -1,0 +1,5 @@
+Input type,Accuracy,Precision,Recall,F1,Inference time per query (s)
+Detected Crops,0.82624,0.83057,0.82892,0.82845,0.00047118
+Original,0.81704,0.82131,0.81883,0.81871,0.00072686
+Ground-truth Segmented,0.80216,0.80574,0.80541,0.80459,0.00047949
+Predicted Segmented,0.7932,0.79699,0.7976,0.79608,0.00042733

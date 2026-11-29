@@ -1,0 +1,67 @@
+
+import cv2
+import numpy as np
+import streamlit as st
+
+from src.recognition.individual_bird_matcher import IndividualBirdMatcher
+
+
+@st.cache_resource
+def get_matcher():
+    return IndividualBirdMatcher().load()
+
+
+def decode_image(data, name):
+    image = cv2.imdecode(
+        np.frombuffer(data, dtype=np.uint8),
+        cv2.IMREAD_COLOR
+    )
+
+    if image is None:
+        raise ValueError(f"Cannot read image: {name}")
+
+    return image
+
+
+def compare_images(references, candidates):
+    """
+    Compare every reference image against all candidate images.
+    Returns one independent output for each reference.
+    """
+
+    matcher = get_matcher()
+
+    candidate_images = [
+        (name, decode_image(data, name))
+        for name, data in candidates
+    ]
+
+    all_outputs = []
+
+    for reference_name, reference_data in references:
+
+        reference_image = decode_image(
+            reference_data,
+            reference_name
+        )
+
+        output = matcher.compare(
+            (reference_name, reference_image),
+            candidate_images
+        )
+
+        # Convert BGR images to RGB for Streamlit
+        output["anchor"]["crop"] = cv2.cvtColor(
+            output["anchor"]["crop"],
+            cv2.COLOR_BGR2RGB
+        )
+
+        for item in output["results"]:
+            item["crop"] = cv2.cvtColor(
+                item["crop"],
+                cv2.COLOR_BGR2RGB
+            )
+
+        all_outputs.append(output)
+
+    return all_outputs

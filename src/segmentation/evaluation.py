@@ -4,6 +4,8 @@ import json
 import os
 import numpy as np
 import tensorflow as tf
+import tempfile
+import zipfile
 
 from sklearn.metrics import (
     accuracy_score,
@@ -14,6 +16,21 @@ from sklearn.metrics import (
 
 from .fewshot_model import N_WAY, K_SHOT, EMBEDDING_DIM
 
+
+def remove_none_quantization_config(obj):
+    """Remove unsupported quantization_config=None from model config."""
+
+    if isinstance(obj, dict):
+        obj.pop("quantization_config", None)
+
+        for value in obj.values():
+            remove_none_quantization_config(value)
+
+    elif isinstance(obj, list):
+        for item in obj:
+            remove_none_quantization_config(item)
+
+
 def load_embedding_model(model_path):
     """Load the trained Few-Shot embedding model."""
 
@@ -22,12 +39,41 @@ def load_embedding_model(model_path):
             f"Embedding model not found: {model_path}"
         )
 
-    return tf.keras.models.load_model(
-        model_path,
-        compile=False
-    )
+    temp_path = None
 
+    try:
+        # Create a temporary copy of the Keras archive
+        fd, temp_path = tempfile.mkstemp(suffix=".keras")
+        os.close(fd)
 
+        with zipfile.ZipFile(model_path, "r") as source:
+            with zipfile.ZipFile(temp_path, "w") as target:
+
+                for item in source.infolist():
+                    data = source.read(item.filename)
+
+                    if item.filename == "config.json":
+                        config = json.loads(data.decode("utf-8"))
+
+                        remove_none_quantization_config(config)
+
+                        data = json.dumps(config).encode("utf-8")
+
+                    target.writestr(item, data)
+
+        # Load the temporary model
+        model = tf.keras.models.load_model(
+            temp_path,
+            compile=False
+        )
+
+        return model
+
+    finally:
+        if temp_path and os.path.exists(temp_path):
+            os.remove(temp_path)
+            
+    
 def evaluate_fewshot_model(
     model,
     X_test,
