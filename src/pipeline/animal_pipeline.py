@@ -62,7 +62,7 @@ class AnimalPipeline:
             )
 
         return self._process_cat_dog(
-            image, result, segmentation, cat_dog_recognition_input
+            image, result, segmentation, cat_dog_recognition_input, animal_class
         )
 
     def _process_bird(self, image, result, segmentation, mode):
@@ -131,7 +131,7 @@ class AnimalPipeline:
         return result
 
     def _process_cat_dog(
-        self, image, result, segmentation, recognition_input
+        self, image, result, segmentation, recognition_input, animal_class=None
     ):
 
         if self.cat_dog_recognizer is None:
@@ -152,8 +152,15 @@ class AnimalPipeline:
         else:
             raise ValueError("Input must be original or segmented.")
 
+        # parent / segmented are optional hints (recognisers accept **kwargs):
+        # the breed is chosen only among the animal's own breeds, with the model
+        # that matches the input type.
         result["fine_grained_recognition"] = (
-            self.cat_dog_recognizer.predict(recognizer_image)
+            self.cat_dog_recognizer.predict(
+                recognizer_image,
+                parent=animal_class.lower() if animal_class else None,
+                segmented=recognition_input == "segmented",
+            )
         )
 
         return result

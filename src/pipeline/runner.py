@@ -17,9 +17,8 @@ import cv2
 
 from src.pipeline.animal_pipeline import AnimalPipeline
 from src.recognition.bird_matching import IMAGE_EXTENSIONS, list_image_files
-from src.recognition.fewshot_recognizer import (
-    BirdFewShotRecognizer, CatDogClassifier, UnavailableRecognizer,
-)
+from src.recognition.cat_dog_recognition import CatDogRecognizer
+from src.recognition.fewshot_recognizer import BirdFewShotRecognizer, UnavailableRecognizer
 from src.segmentation.postprocess import colorize, segmentation_transform
 from src.utils.config import PROJECT_ROOT, load_config
 
@@ -77,14 +76,9 @@ def build_pipeline(cfg=None):
     def crop(image):
         return detector.predict(image)[0]["crop"]
 
-    ccfg = cfg["cat_dog_recognition"]
-    try:
-        cat_dog = CatDogClassifier.from_files(
-            os.path.join(cfg["models_dir"], ccfg["model_file"]),
-            os.path.join(cfg["models_dir"], ccfg["class_names_file"]),
-            ccfg.get("img_size", 224),
-        )
-    except (FileNotFoundError, OSError) as error:
+    try:   # Part E: PyTorch ResNet-50 checkpoints in models/cat_dog_recognition/
+        cat_dog = CatDogRecognizer.from_files(cfg["models_dir"])
+    except (FileNotFoundError, OSError, ImportError) as error:
         cat_dog = UnavailableRecognizer(f"cat/dog recognizer unavailable: {error}")
 
     return AnimalPipeline(
