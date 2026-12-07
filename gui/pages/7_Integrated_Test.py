@@ -1,6 +1,7 @@
 import streamlit as st
 
 from gui.components import integrated_service as svc
+from gui.components.evaluation_panel import show_evaluation_panel
 from gui.styles import page_header, step_label
 
 page_header(
@@ -14,20 +15,12 @@ if "integrated_output" not in st.session_state:
     st.session_state.integrated_output = None
 
 with st.container(border=True):
-    step_label("1. Upload images", "Birds, cats and dogs can be mixed.")
+    step_label("1. Upload images", "Birds, cats and dogs can be mixed. Each image is routed automatically.")
     files = st.file_uploader(
         "Images",
         type=["jpg", "jpeg", "png"],
         accept_multiple_files=True,
         key="integrated_files",
-        label_visibility="collapsed",
-    )
-
-    step_label("2. Cat / dog recognition input")
-    cat_dog_input = st.radio(
-        "Cat / dog input",
-        ["segmented", "original"],
-        horizontal=True,
         label_visibility="collapsed",
     )
 
@@ -39,7 +32,7 @@ with st.container(border=True):
                 pipeline = svc.get_pipeline()
                 with st.spinner(f"Processing {len(files)} image(s)..."):
                     st.session_state.integrated_output = svc.run_uploads(
-                        [(f.name, f.getvalue()) for f in files], cat_dog_input, pipeline
+                        [(f.name, f.getvalue()) for f in files], "both", pipeline
                     )
                 st.session_state.integrated_warnings = svc.unavailable_warnings(pipeline)
             except ImportError as e:
@@ -60,6 +53,8 @@ if output is not None:
         mime="application/zip",
     )
 
+    show_evaluation_panel(output)
+
     for item in output["items"]:
         with st.container(border=True):
             st.markdown(f"**{item['name']}**")
@@ -71,7 +66,12 @@ if output is not None:
             info, *images = st.columns(3 if item["detection"] is not None else 2)
             with info:
                 st.metric("Animal", lines[0])
-                st.metric("Subclass", lines[1])
+                if lines[0] != "bird" and "," in lines[1]:   # cat / dog: "<original>,<segmented>"
+                    from_original, from_segmented = lines[1].split(",", 1)
+                    st.metric("Subclass (original image)", from_original)
+                    st.metric("Subclass (segmented image)", from_segmented)
+                else:
+                    st.metric("Subclass", lines[1])
                 if len(lines) > 2:
                     st.caption(f"Subclass from the segmented bird: **{lines[2]}**")
                     st.caption("(first value above: from the detected bird)")

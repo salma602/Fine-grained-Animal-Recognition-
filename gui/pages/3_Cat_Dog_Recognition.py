@@ -44,7 +44,7 @@ with left:
                 except FileNotFoundError as e:
                     st.error(f"Missing model file(s): {e}")
                 except ImportError as e:
-                    st.error(f"A required package is missing: {e}")
+                    st.error(f"A required package is missing: {e}. Run: pip install torch torchvision")
                 except Exception as e:
                     st.error(f"Recognition failed: {e}")
 

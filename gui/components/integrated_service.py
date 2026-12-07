@@ -5,7 +5,7 @@ files) is in the runner and is shared with scripts/integrated_test.py. This
 file only caches the models, saves the uploads to a temporary folder, and
 reads the result files back for display.
 
-    results = run_uploads([("a.jpg", bytes), ...], cat_dog_input="segmented")
+    results = run_uploads([("a.jpg", bytes), ...], cat_dog_input="both")
     results["items"][i]   # {"name", "lines", "detection" (RGB or None), "segmentation" (RGB), "error"}
     results["zip"]        # bytes: every output file (txt + images), as the script writes them
 """
@@ -49,7 +49,7 @@ def _unique_names(names):
     return out
 
 
-def run_uploads(files, cat_dog_input="segmented", pipeline=None):
+def run_uploads(files, cat_dog_input="both", pipeline=None):
     """files: list of (name, bytes). Never raises for a single bad image."""
     pipeline = pipeline or get_pipeline()
     items = []

@@ -12,7 +12,10 @@ env/
 # Datasets
 Data/
 data/
-
+results/
+out_test/
+test_images/
+test_images_30/
 # Model weights
 *.pth
 *.pt
@@ -44,3 +47,5 @@ Thumbs.db
 # part C detection training 
 runs/
 *.cache
+
+scripts/make_test_images.py

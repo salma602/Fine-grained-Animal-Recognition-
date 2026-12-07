@@ -1,4 +1,3 @@
-
 """Train Part A.
 Run from the project root:
 python -m src.classification.train
@@ -16,7 +15,7 @@ from tensorflow.keras import callbacks
 
 from src.utils.config import load_config
 from src.classification.dataset import load_parent_dataset
-from src.classification.model import build_classifier
+from src.classification.model import build_classifier, unfreeze_for_finetuning
 
 
 def main(config_path=None):
@@ -39,7 +38,7 @@ def main(config_path=None):
     print(f"Validation samples: {len(Xva)}")
     print(f"Test samples: {len(Xtest)}")
 
-    # Build model
+    # Build model (MobileNetV2 transfer learning)
     model = build_classifier(cfg["img_size"], len(classes))
     model.summary()
 
@@ -48,6 +47,7 @@ def main(config_path=None):
 
     t0 = time.time()
 
+    # Phase 1: train the new classification head (MobileNetV2 frozen)
     hist = model.fit(
         Xtr,
         ytr,
@@ -56,15 +56,44 @@ def main(config_path=None):
         batch_size=ccfg["batch_size"],
         callbacks=[
             callbacks.EarlyStopping(
-                patience=6,
-                restore_best_weights=True
+                monitor="val_loss", mode="min", min_delta=1e-3,
+                patience=2, restore_best_weights=True, verbose=1
             ),
             callbacks.ReduceLROnPlateau(
-                patience=3,
-                factor=0.5
+                monitor="val_loss", patience=3, factor=0.5, verbose=1
             )
         ]
     )
+    best_ep = int(np.argmin(hist.history["val_loss"])) + 1
+    print(f"Phase 1 stopped after {len(hist.history['loss'])} epochs | "
+          f"best epoch = {best_ep} | best val_loss = {min(hist.history['val_loss']):.4f}")
+
+    # Phase 2: fine-tune the last layers of MobileNetV2 with a small learning rate
+    unfreeze_for_finetuning(
+        model,
+        ccfg.get("fine_tune_layers", 30),
+        ccfg.get("fine_tune_lr", 1e-5)
+    )
+    hist2 = model.fit(
+        Xtr,
+        ytr,
+        validation_data=(Xva, yva),
+        epochs=ccfg.get("fine_tune_epochs", 10),
+        batch_size=ccfg["batch_size"],
+        callbacks=[
+            callbacks.EarlyStopping(
+                monitor="val_loss", mode="min", min_delta=1e-3,
+                patience=4, restore_best_weights=True, verbose=1
+            )
+        ]
+    )
+    best_ep2 = int(np.argmin(hist2.history["val_loss"])) + 1
+    print(f"Phase 2 stopped after {len(hist2.history['loss'])} epochs | "
+          f"best epoch = {best_ep2} | best val_loss = {min(hist2.history['val_loss']):.4f}")
+
+    # one history for the curves
+    for k in hist2.history:
+        hist.history[k] = hist.history.get(k, []) + hist2.history[k]
 
     train_time = time.time() - t0
 

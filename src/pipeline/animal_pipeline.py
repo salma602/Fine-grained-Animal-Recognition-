@@ -137,6 +137,17 @@ class AnimalPipeline:
         if self.cat_dog_recognizer is None:
             raise RuntimeError("Cat/Dog recognizer is not available.")
 
+        if recognition_input == "both":
+            # Integrated test: recognise the original image AND the segmented animal.
+            # fine_grained_recognition = {"original": {...}, "segmented": {...}}
+            by_original = self._process_cat_dog(image, {}, segmentation, "original", animal_class)
+            by_segmented = self._process_cat_dog(image, {}, segmentation, "segmented", animal_class)
+            result["fine_grained_recognition"] = {
+                "original": by_original["fine_grained_recognition"],
+                "segmented": by_segmented["fine_grained_recognition"],
+            }
+            return result
+
         if recognition_input == "original":
             recognizer_image = image
 
@@ -150,7 +161,7 @@ class AnimalPipeline:
             )
 
         else:
-            raise ValueError("Input must be original or segmented.")
+            raise ValueError("Input must be original, segmented or both.")
 
         # parent / segmented are optional hints (recognisers accept **kwargs):
         # the breed is chosen only among the animal's own breeds, with the model

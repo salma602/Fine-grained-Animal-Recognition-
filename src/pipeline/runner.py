@@ -4,7 +4,8 @@ Used by scripts/integrated_test.py. For every input image it writes into the out
 
     <name>.txt                line 1: bird | cat | dog
                               line 2: recognised subclass
-                                      (bird: from the detected crop)
+                                      (bird: from the detected crop;
+                                       cat/dog: "<from original image>,<from segmented image>")
                               line 3: bird only, recognised subclass from the segmented bird
     <name>_detection.png      bird only: detection visualisation
     <name>_segmentation.png   coloured multi-class segmentation mask (bird, cat and dog)
@@ -111,6 +112,9 @@ def report_lines(result):
         detections = recognition["detection"]
         by_detection = _subclass(detections[0]["recognition"]) if detections else "unknown"
         return [animal, by_detection, _subclass(recognition["segmentation"])]
+    if isinstance(recognition, dict) and "original" in recognition:   # cat / dog, "both"
+        # line 2: "<subclass from the original image>,<subclass from the segmented image>"
+        return [animal, f"{_subclass(recognition['original'])},{_subclass(recognition['segmented'])}"]
     return [animal, _subclass(recognition)]
 
 
@@ -123,7 +127,7 @@ def draw_detections(image_bgr, detections, color=(0, 255, 0), thickness=3):
     return out
 
 
-def process_image(pipeline, image_path, output_dir, cat_dog_input="segmented"):
+def process_image(pipeline, image_path, output_dir, cat_dog_input="both"):
     """Run the pipeline on one image file and write its outputs. Returns the report lines."""
     image = cv2.imread(str(image_path))
     if image is None:
@@ -159,7 +163,7 @@ def collect_images(path):
     raise FileNotFoundError(f"Input must be an image or a folder of images: {path}")
 
 
-def run_folder(pipeline, input_path, output_dir, cat_dog_input="segmented", log=print):
+def run_folder(pipeline, input_path, output_dir, cat_dog_input="both", log=print):
     """Process every image. A failing image is reported and does not stop the run.
 
     Returns {image_path: report lines, or None if it failed}.
