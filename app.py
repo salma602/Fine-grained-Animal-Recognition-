@@ -1,6 +1,7 @@
 """Entry point:  streamlit run app.py"""
 import streamlit as st
 
+from gui.components.segmenter_picker import apply_segmenter_choice
 from gui.styles import inject_css
 
 # "sidebar" = classic left menu, "top" = website-style top navigation bar
@@ -40,6 +41,7 @@ else:
             unsafe_allow_html=True,
         )
 
+apply_segmenter_choice()   # the segmenter picked on the pages that use segmentation
 nav.run()
 
 st.divider()

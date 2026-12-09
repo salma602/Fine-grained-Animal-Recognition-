@@ -1,6 +1,7 @@
 import streamlit as st
 
 from gui.components.image_upload import upload_image
+from gui.components.segmenter_picker import segmenter_picker
 from gui.components.result_display import show_recognition_result
 from gui.components import cat_dog_recognition_service as svc
 from gui.styles import page_header, step_label
@@ -28,6 +29,9 @@ with left:
         segmented = input_type == "Segmented image"
         st.caption("ResNet-50 · " + ("segmented input · 94.0%" if segmented else "original input · 93.7%")
                    + " validation accuracy")
+
+        if segmented:
+            segmenter_picker()
 
         st.write("")
         step_label("2. Upload image")

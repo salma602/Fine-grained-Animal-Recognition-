@@ -1,6 +1,7 @@
 import streamlit as st
 
 from gui.components import integrated_service as svc
+from gui.components.segmenter_picker import segmenter_picker
 from gui.components.evaluation_panel import show_evaluation_panel
 from gui.styles import page_header, step_label
 
@@ -10,6 +11,8 @@ page_header(
     "Run the full pipeline on one or more images: classification, segmentation, "
     "bird detection and subclass recognition.",
 )
+
+segmenter_picker()   # used for the segmentation mask and the cat / dog / bird recognition inputs
 
 if "integrated_output" not in st.session_state:
     st.session_state.integrated_output = None

@@ -49,3 +49,5 @@ runs/
 *.cache
 
 scripts/make_test_images.py
+
+tests/*

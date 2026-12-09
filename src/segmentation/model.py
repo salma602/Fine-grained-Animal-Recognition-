@@ -69,4 +69,4 @@ def build_unet(img_size=256, num_classes=4, base_filters=32):
         x = _conv_block(x, filters)
 
     outputs = layers.Conv2D(num_classes, 1, activation="softmax", dtype="float32")(x)
-    return models.Model(inputs, outputs, name="partB_unet")
+    return models.Model(inputs, outputs, name="U-Net_segmenter")

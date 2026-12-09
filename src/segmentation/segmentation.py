@@ -15,10 +15,9 @@ def load_segmentation_model(model_path):
             f"Model not found: {model_path}"
         )
 
-    return tf.keras.models.load_model(
-        model_path,
-        compile=False
-    )
+    from src.segmentation.loading import load_segmenter_model
+
+    return load_segmenter_model(model_path)
 
 
 def predict_mask(image_bgr, seg_model):

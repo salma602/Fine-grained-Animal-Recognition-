@@ -26,6 +26,10 @@ def show_legend():
     st.markdown("".join(chips), unsafe_allow_html=True)
 
 
+def _rel(path):
+    return os.path.relpath(path, svc.PROJECT_ROOT).replace(os.sep, "/")
+
+
 def _pct(value):
     return "N/A" if value is None else f"{value * 100:.1f}%"
 
@@ -104,10 +108,11 @@ def show_metrics():
     results = svc.load_results()
     metrics_plot = svc.find_artifact(svc.METRICS_PLOT)
 
+    st.caption(f"Results for: **{svc.model_label()}**")
     if results is None and metrics_plot is None:
         show_pending_status(
-            "No metrics found. Expected partB_results.json and partB_metrics.png in "
-            "outputs/segmentation/ (or models/segmentation/)."
+            "No metrics found for this model. Expected partB_results.json and partB_metrics.png in "
+            f"{_rel(svc.results_dir())}/."
         )
         return
 
@@ -185,10 +190,11 @@ def show_validation_predictions():
     plot = svc.find_artifact(svc.VAL_PLOT)
     masks_dir = svc.val_masks_dir()
 
+    st.caption(f"Results for: **{svc.model_label()}**")
     if plot is None and masks_dir is None:
         show_pending_status(
-            "No validation predictions found. Expected partB_val_predictions.png and "
-            "val_predicted_masks/ in outputs/segmentation/."
+            "No validation predictions found for this model. Expected partB_val_predictions.png and "
+            f"val_predicted_masks/ in {_rel(svc.results_dir())}/."
         )
         return
 

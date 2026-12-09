@@ -14,6 +14,7 @@ import tensorflow as tf
 
 from src.utils.config import load_config
 from src.utils.model_paths import segmenter_path  # noqa: F401  (TF-free; re-exported here)
+from src.segmentation.loading import load_segmenter_model
 from src.segmentation.model import SparseCEDiceLoss  # noqa: F401  (registers the loss for load_model)
 
 _cache = {}
@@ -24,7 +25,7 @@ def _load_model(cfg):
     if path not in _cache:
         if not os.path.exists(path):
             raise FileNotFoundError(f"Segmentation model not found: {path}. Run python -m src.segmentation.train first.")
-        _cache[path] = tf.keras.models.load_model(path, compile=False)  # inference only
+        _cache[path] = load_segmenter_model(path)  # inference only
     return _cache[path]
 
 
@@ -49,8 +50,13 @@ class AnimalSegmenter:
     def __init__(self, cfg=None):
         self.cfg = cfg or load_config()
         self.model = None
+        self._loaded_from = None
 
     def predict(self, image_bgr):
-        if self.model is None:
+        # Follows the active segmenter (src.utils.model_paths): a model loaded here is
+        # replaced when another one is selected. A model assigned to .model by hand is kept.
+        path = segmenter_path(self.cfg)
+        if self.model is None or (self._loaded_from is not None and self._loaded_from != path):
             self.model = _load_model(self.cfg)
+            self._loaded_from = path
         return predict_mask(image_bgr, self.cfg, self.model)
