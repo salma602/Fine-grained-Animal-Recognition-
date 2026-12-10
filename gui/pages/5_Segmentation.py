@@ -1,6 +1,7 @@
 import streamlit as st
 
 from gui.components.image_upload import upload_image
+from gui.components.segmenter_picker import segmenter_picker
 from gui.components.segmentation_display import (
     show_metrics,
     show_model_status,
@@ -16,6 +17,8 @@ page_header(
     "Label every pixel of an image as bird, cat, dog, or background. "
     "Upload an image to segment it, or review how the model did on the validation set.",
 )
+
+segmenter_picker()
 
 if "segmentation_result" not in st.session_state:
     st.session_state.segmentation_result = None

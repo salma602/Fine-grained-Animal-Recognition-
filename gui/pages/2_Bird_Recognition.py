@@ -1,6 +1,7 @@
 import streamlit as st
 
 from gui.components.image_upload import upload_image
+from gui.components.segmenter_picker import segmenter_picker
 from gui.components.result_display import show_recognition_result, show_detection_result
 from gui.components import bird_recognition_service as svc
 from gui.styles import page_header, step_label
@@ -25,6 +26,9 @@ with left:
             horizontal=True,
             label_visibility="collapsed",
         )
+
+        if mode == "Segmentation-based":
+            segmenter_picker()
 
         st.write("")
         step_label("2. Upload image")

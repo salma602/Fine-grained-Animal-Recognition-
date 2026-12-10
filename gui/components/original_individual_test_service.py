@@ -7,8 +7,14 @@ from src.recognition.bird_matching import BirdMatcher
 
 
 @st.cache_resource(show_spinner="Loading original bird matching models...")
-def get_matcher():
+def _load_matcher(segmenter_file):
+    """`segmenter_file` is only the cache key: switching the segmenter reloads the matcher."""
     return BirdMatcher().load()
+
+
+def get_matcher():
+    from src.recognition.bird_matching import segmenter_model_path
+    return _load_matcher(str(segmenter_model_path()))
 
 
 def decode_image(data, name):

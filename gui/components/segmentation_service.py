@@ -48,7 +48,17 @@ CLASS_COLORS_RGB = {
 
 def model_path():
     from src.utils.model_paths import segmenter_path
-    return segmenter_path(load_config())
+    return segmenter_path(load_config())       # the segmenter selected in the GUI picker
+
+
+def model_label():
+    from src.utils.model_paths import segmenter_label
+    return segmenter_label(load_config())
+
+
+def is_default_model():
+    from src.utils.model_paths import DEFAULT_KEY, active_segmenter_key
+    return active_segmenter_key(load_config()) == DEFAULT_KEY
 
 
 def model_available():
@@ -58,12 +68,12 @@ def model_available():
 @st.cache_resource(show_spinner="Loading segmentation model...")
 def _load_segmenter(path, mtime):
     """`mtime` is only part of the cache key, so a re-trained model is reloaded."""
-    import tensorflow as tf
+    from src.segmentation.loading import load_segmenter_model
     from src.segmentation.model import SparseCEDiceLoss  # noqa: F401  (registers the loss)
     from src.segmentation.predict import AnimalSegmenter
 
     segmenter = AnimalSegmenter(load_config())
-    segmenter.model = tf.keras.models.load_model(path, compile=False)
+    segmenter.model = load_segmenter_model(path)
     return segmenter
 
 
@@ -112,13 +122,22 @@ def encode_png(image, rgb=False):
 # Saved results (plots, metrics, validation masks)
 # ------------------------------------------------------------------
 
+def results_dir():
+    """Folder with the selected model's metrics, plots and validation masks."""
+    from src.utils.model_paths import segmenter_output_dir
+    return os.path.join(PROJECT_ROOT, segmenter_output_dir(load_config()))
+
+
 def results_dirs():
-    """Folders searched for Part B results, in order of preference."""
-    cfg = load_config()
-    return [
-        os.path.join(PROJECT_ROOT, cfg["segmentation"]["output_dir"]),
-        os.path.dirname(model_path()),
-    ]
+    """Folders searched for the selected model's results, in order of preference.
+
+    models/segmentation/ is only a fallback for the default model: the other models
+    must not show its metrics.
+    """
+    folders = [results_dir()]
+    if is_default_model():
+        folders.append(os.path.dirname(model_path()))
+    return folders
 
 
 def find_artifact(name):

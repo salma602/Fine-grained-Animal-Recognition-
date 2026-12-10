@@ -36,8 +36,8 @@ def models_available():
 
 
 @st.cache_resource(show_spinner="Loading few-shot matching models...")
-def _load_matcher(segmenter_mtime, embedding_mtime):
-    """`*_mtime` are only part of the cache key, so replaced model files are reloaded."""
+def _load_matcher(segmenter_file, segmenter_mtime, embedding_mtime):
+    """The arguments are only the cache key: another segmenter or a replaced file is reloaded."""
     return core.BirdMatcher().load()
 
 
@@ -45,8 +45,10 @@ def get_matcher():
     missing = missing_files()
     if missing:
         raise FileNotFoundError("Missing required file(s): " + ", ".join(missing))
+    segmenter_file = core.segmenter_model_path()      # the segmenter selected in the GUI
     return _load_matcher(
-        core.segmenter_model_path().stat().st_mtime,
+        str(segmenter_file),
+        segmenter_file.stat().st_mtime,
         core.EMBEDDING_MODEL_PATH.stat().st_mtime,
     )
 

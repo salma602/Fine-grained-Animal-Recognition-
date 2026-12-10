@@ -3,6 +3,7 @@ import streamlit as st
 
 from gui.components import individual_test_service as new_svc
 from gui.components import original_individual_test_service as old_svc
+from gui.components.segmenter_picker import segmenter_picker
 from gui.styles import page_header, step_label
 
 
@@ -34,6 +35,7 @@ if test_method.startswith("Original"):
         "Uses the original segmentation-based bird matching "
         "pipeline with cosine similarity."
     )
+    segmenter_picker()
 else:
     st.info(
         "Uses YOLO for bird detection, followed by ResNet50 "

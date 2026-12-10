@@ -78,6 +78,18 @@ segmentation:
   learning_rate: 0.001
   model_file: segmentation/U-Net_segmenter.keras
   output_dir: outputs/segmentation   # predicted masks + segmented images
+  model_label: "U-Net (trained from scratch)"   # name of model_file above in the GUI picker
+
+  # Segmenters the user can switch between in the GUI (the picker appears on every page that
+  # uses segmentation). Each one needs its .keras file under models/. Its own metrics, plots and
+  # val_predicted_masks/ go in its output_dir (same file names as outputs/segmentation/).
+  # Scripts always use `default_model` unless SEGMENTER_MODEL=<key> is set.
+  default_model: unet                # "unet" = model_file above, or a key from alternative_models
+  alternative_models:
+    unet_resnet50:
+      label: "U-Net + ResNet50 (ImageNet fine-tuned)"
+      model_file: segmentation/UNet_ResNet50_segmenter.keras
+      output_dir: outputs/segmentation_resnet50
 
 # ---------- Part C (Team 3 / Person 5): single-class bird detection (YOLOv8n) ----------
 detection:

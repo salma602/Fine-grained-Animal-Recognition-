@@ -19,8 +19,8 @@ missing_files = core.missing_files
 
 
 @st.cache_resource(show_spinner="Loading bird recognition models (the first run also builds the species prototypes)...")
-def _load(segmenter_mtime, embedding_mtime):
-    """`*_mtime` are only part of the cache key, so replaced model files are reloaded."""
+def _load(segmenter_file, segmenter_mtime, embedding_mtime):
+    """The arguments are only the cache key: another segmenter or a replaced file is reloaded."""
     return core.BirdSegmentationRecognizer().load()
 
 
@@ -29,8 +29,10 @@ def recognize_bird(pil_image):
     if missing:
         raise FileNotFoundError("Missing: " + "; ".join(missing))
 
+    segmenter_file = core.segmenter_model_path()      # the segmenter selected in the GUI
     recognizer = _load(
-        core.segmenter_model_path().stat().st_mtime,
+        str(segmenter_file),
+        segmenter_file.stat().st_mtime,
         core.EMBEDDING_MODEL_PATH.stat().st_mtime,
     )
     image_bgr = cv2.cvtColor(np.array(pil_image.convert("RGB")), cv2.COLOR_RGB2BGR)

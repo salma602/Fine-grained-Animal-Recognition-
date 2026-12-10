@@ -1,0 +1,68 @@
+{
+  "task": "Part B multi-class segmentation (U-Net + ResNet50, ImageNet fine-tuned)",
+  "classes": [
+    "background",
+    "bird",
+    "cat",
+    "dog"
+  ],
+  "img_size": 256,
+  "split": {
+    "train_samples": 13811,
+    "val_samples": 3453,
+    "val_fraction": 0.2
+  },
+  "training": {
+    "phase1_epochs_run": 6,
+    "phase2_epochs_run": 30,
+    "best_val_loss": 0.15683569014072418,
+    "train_time_s": 11515.099007844925,
+    "phase1_lr": 0.001,
+    "phase2_lr": 0.0001,
+    "batch_size": 16
+  },
+  "val_inference_time_s": 86.43751549720764,
+  "val_inference_time_per_image_s": 0.025032584852941686,
+  "validation": {
+    "pixel_accuracy": 0.9796260344336559,
+    "mean_iou": 0.9289057268498541,
+    "mean_dice": 0.9629491215653454,
+    "foreground_mean_iou": 0.9137758527069891,
+    "foreground_mean_dice": 0.9549387148353343,
+    "per_class": {
+      "background": {
+        "iou": 0.974295349278449,
+        "dice": 0.9869803417553785,
+        "true_pixels": 174202902
+      },
+      "bird": {
+        "iou": 0.9077041356440295,
+        "dice": 0.9516194033280679,
+        "true_pixels": 19697612
+      },
+      "cat": {
+        "iou": 0.913948412059559,
+        "dice": 0.9550397558271475,
+        "true_pixels": 10183924
+      },
+      "dog": {
+        "iou": 0.9196750104173788,
+        "dice": 0.9581569853507876,
+        "true_pixels": 22211370
+      }
+    }
+  },
+  "baseline_unet": {
+    "pixel_accuracy": 0.962,
+    "mean_iou": 0.8457,
+    "mean_dice": 0.9145,
+    "foreground_mean_iou": 0.8072,
+    "foreground_mean_dice": 0.8926,
+    "iou": {
+      "background": 0.9614,
+      "bird": 0.8505,
+      "cat": 0.7453,
+      "dog": 0.8257
+    }
+  }
+}
