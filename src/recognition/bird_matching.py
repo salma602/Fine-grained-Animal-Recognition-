@@ -3,9 +3,9 @@
 Pure logic, no GUI. Used by scripts/individual_test.py and by the Streamlit page
 (through gui/components/bird_fewshot_service.py), so both give the same answer.
 
-    segment (bird class only) -> ResNet50 features -> ProtoNet embedding
-    -> subtract the mean prototype (mean centring) -> cosine similarity
-    -> compare with models/bird_fewshot_segmentation/threshold.txt
+        segment (bird class only) -> from-scratch CNN embedding (no pretrained weights)
+    -> subtract the mean embedding of the training species (mean centring)
+    -> cosine similarity -> compare with models/bird_fewshot_scratch/threshold.txt
 
     matcher = BirdMatcher()
     out = matcher.compare(anchor_bgr, [("c1.jpg", img1), ("c2.jpg", img2)])
@@ -20,12 +20,18 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from src.recognition.scratch_embedding import (
+    SCRATCH_DIR, SCRATCH_MODEL_PATH, embed_segmented, load_scratch_model,
+)
 from src.utils.config import PROJECT_ROOT, load_config
 
-FEWSHOT_DIR = Path(PROJECT_ROOT) / "models" / "bird_fewshot_segmentation"
-EMBEDDING_MODEL_PATH = FEWSHOT_DIR / "weights" / "predicted_segmented_protonet_embedding.keras"
+# Required model: trained from scratch (no pretrained weights). The earlier ResNet50-based model
+# (models/bird_fewshot_segmentation/) is kept only as a separate experimental model.
+FEWSHOT_DIR = SCRATCH_DIR
+EMBEDDING_MODEL_PATH = SCRATCH_MODEL_PATH
 THRESHOLD_PATH = FEWSHOT_DIR / "threshold.txt"
-PROTOTYPES_PATH = FEWSHOT_DIR / "prototypes.npz"  # source of the mean embedding used for centring
+PROTOTYPES_PATH = FEWSHOT_DIR / "prototypes.npz"
+MEAN_PATH = FEWSHOT_DIR / "embedding_mean.npz"  # mean of the TRAINING species' prototypes, used for centring
 MATCH_LABEL = "Potential Match"
 NO_MATCH_LABEL = "No Match"
 
@@ -42,11 +48,16 @@ def segmenter_model_path():
     return Path(segmenter_path(load_config()))
 
 
-def missing_files():
-    """Paths of required files that do not exist (empty list = all good)."""
-    required = (segmenter_model_path(), EMBEDDING_MODEL_PATH, THRESHOLD_PATH, PROTOTYPES_PATH)
+def missing_model_files():
+    """Model files needed to compute embeddings (the threshold is not needed for that)."""
+    required = (segmenter_model_path(), EMBEDDING_MODEL_PATH, MEAN_PATH)
     return [str(path) for path in required if not Path(path).is_file()]
 
+
+def missing_files():
+    """Paths of required files that do not exist (empty list = all good)."""
+    required = (segmenter_model_path(), EMBEDDING_MODEL_PATH, MEAN_PATH, THRESHOLD_PATH)
+    return [str(path) for path in required if not Path(path).is_file()]
 
 def load_threshold():
     """Read the calibrated threshold (read on every call, so a re-calibration is picked up)."""
@@ -55,23 +66,23 @@ def load_threshold():
     return float(THRESHOLD_PATH.read_text().strip())
 
 def load_embedding_mean(expected_dim=None):
-    """Mean of the species prototypes in prototypes.npz: the offset shared by all embeddings.
+    """Mean embedding of the TRAINING species (embedding_mean.npz, built by scripts/build_scratch_prototypes.py).
 
     Subtracted in BirdMatcher.embed(). threshold.txt must be calibrated with the same mean
     (scripts/calibrate_threshold.py does this automatically).
     """
-    if not PROTOTYPES_PATH.is_file():
-        raise FileNotFoundError(f"Prototypes file not found: {PROTOTYPES_PATH}")
-    with np.load(PROTOTYPES_PATH, allow_pickle=False) as data:
-        vectors = np.asarray(data["vectors"], dtype=np.float64)
-    if vectors.ndim != 2 or vectors.shape[0] == 0 or not np.isfinite(vectors).all():
-        raise ValueError(f"Unusable prototypes in {PROTOTYPES_PATH}: shape {vectors.shape}")
-    if expected_dim is not None and vectors.shape[1] != expected_dim:
+    if not MEAN_PATH.is_file():
+        raise FileNotFoundError(f"Mean embedding file not found: {MEAN_PATH}")
+    with np.load(MEAN_PATH, allow_pickle=False) as data:
+        mean = np.asarray(data["mean"], dtype=np.float64)
+    if mean.ndim != 1 or not np.isfinite(mean).all():
+        raise ValueError(f"Unusable mean embedding in {MEAN_PATH}: shape {mean.shape}")
+    if expected_dim is not None and mean.shape[0] != expected_dim:
         raise ValueError(
-            f"{PROTOTYPES_PATH} has {vectors.shape[1]}-d vectors but the embedding model "
-            f"outputs {expected_dim}-d: the prototypes were built with a different model."
+            f"{MEAN_PATH} has {mean.shape[0]}-d vector but the embedding model "
+            f"outputs {expected_dim}-d: the mean was built with a different model."
         )
-    return vectors.mean(axis=0)
+    return mean
 
 def read_image(path):
     image = cv2.imread(str(path))
@@ -108,41 +119,35 @@ def cosine_similarity(embedding1, embedding2):
 # ------------------------------------------------------------------
 
 class BirdMatcher:
-    """Segmenter + ResNet50 + ProtoNet embedding. Models load lazily, once."""
+    """Segmenter + from-scratch CNN embedding. Models load lazily, once."""
 
-    def __init__(self, segmenter=None, feature_extractor=None, embedding_model=None):
+    def __init__(self, segmenter=None, embedding_model=None):
         self.segmenter = segmenter
-        self.feature_extractor = feature_extractor
         self.embedding_model = embedding_model
-        self.embedding_mean = None  # mean prototype (centring offset), loaded in load()
+        self.embedding_mean = None  # mean embedding of the training species (centring offset), set in load()
 
     def load(self):
-        missing = missing_files()
+        missing = missing_model_files()
         if missing:
             raise FileNotFoundError("Missing required file(s): " + ", ".join(missing))
 
         from src.segmentation.segmentation import load_segmentation_model
-        from src.segmentation.feature_extraction import load_feature_extractor
-        from src.segmentation.evaluation import load_embedding_model
 
         if self.segmenter is None:
             self.segmenter = load_segmentation_model(str(segmenter_model_path()))
-        if self.feature_extractor is None:
-            self.feature_extractor = load_feature_extractor()
         if self.embedding_model is None:
-            self.embedding_model = load_embedding_model(str(EMBEDDING_MODEL_PATH))
+            self.embedding_model = load_scratch_model(EMBEDDING_MODEL_PATH)
         if self.embedding_mean is None:
             self.embedding_mean = load_embedding_mean(self.embedding_model.output_shape[-1])
         return self
 
     def _ensure_loaded(self):
-        if None in (self.segmenter, self.feature_extractor, self.embedding_model) or self.embedding_mean is None:
-           self.load()
+        if None in (self.segmenter, self.embedding_model) or self.embedding_mean is None:
+            self.load()
 
     def embed(self, image_bgr):
         """Return (embedding, segmented_bgr, bird_share) for one BGR image."""
         self._ensure_loaded()
-        from tensorflow.keras.applications.resnet50 import preprocess_input
         from src.segmentation.segmentation import (
             BIRD_CLASS, create_segmented_bird, predict_mask,
         )
@@ -151,10 +156,7 @@ class BirdMatcher:
         segmented = create_segmented_bird(image_bgr, mask)
         bird_share = float((mask == BIRD_CLASS).sum()) / mask.size
 
-        rgb = cv2.cvtColor(segmented, cv2.COLOR_BGR2RGB)
-        batch = cv2.resize(rgb, (224, 224)).astype(np.float32)[None]
-        features = self.feature_extractor.predict(preprocess_input(batch), verbose=0)
-        embedding = self.embedding_model.predict(features, verbose=0)[0]
+        embedding = embed_segmented(self.embedding_model, segmented)
         return embedding - self.embedding_mean, segmented, bird_share
 
     def compare(self, anchor, candidates, threshold=None):
