@@ -107,9 +107,9 @@ bird_recognition:
   detection:                      # Part D (a): recognition from the detected bird crop
     embedding_model: bird_fewshot_detection/weights/detection_protonet_embedding.keras
     prototypes: bird_fewshot_detection/prototypes.npz
-  segmentation:                   # Part D (b): recognition from the segmented bird
-    embedding_model: bird_fewshot_segmentation/weights/predicted_segmented_protonet_embedding.keras
-    prototypes: bird_fewshot_segmentation/prototypes.npz
+  segmentation:                   # Part D (b): recognition from the segmented bird (from-scratch CNN)
+    embedding_model: bird_fewshot_scratch/weights/scratch_cnn_gt_best.keras
+    prototypes: bird_fewshot_scratch/prototypes.npz
 
 cat_dog_recognition:              # Part E
   model_file: cat_dog_recognition/cat_dog_classifier.keras

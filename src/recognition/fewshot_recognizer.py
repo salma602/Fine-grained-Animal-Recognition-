@@ -19,6 +19,7 @@ import cv2
 import numpy as np
 
 from src.recognition.bird_matching import IMAGE_EXTENSIONS, cosine_similarity
+from tensorflow.keras.applications.resnet50 import preprocess_input
 
 
 class UnavailableRecognizer:
@@ -33,7 +34,6 @@ class UnavailableRecognizer:
 
 def embed_for_recognition(image_bgr, feature_extractor, embedding_model):
     """BGR image -> ProtoNet embedding (ResNet50 features -> embedding network)."""
-    from tensorflow.keras.applications.resnet50 import preprocess_input
 
     rgb = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB)
     batch = cv2.resize(rgb, (224, 224)).astype(np.float32)[None]
@@ -108,6 +108,10 @@ class BirdFewShotRecognizer:
         model = tf.keras.models.load_model(embedding_model_path, compile=False)
 
         def embed(image_bgr):
+            if feature_extractor is None:
+                # From-scratch CNN: it takes the segmented image directly (no ResNet50 features)
+                from src.recognition.scratch_embedding import embed_segmented
+                return embed_segmented(model, image_bgr)
             return embed_for_recognition(image_bgr, feature_extractor, model)
 
         if os.path.exists(prototypes_path):
