@@ -58,8 +58,18 @@ experimental model:
 
 Predicted images are what the test scripts really use. Chance level for 5-way is 0.20.
 
-Threshold: **0.3450**, balanced accuracy 0.8445 on 3610 positive and 3610 negative pairs from 19 unseen species.
-The threshold was tuned on these same pairs, so this number is optimistic. It is not a guaranteed accuracy.
+Threshold: **0.3450**, calibrated on 19 unseen species (balanced accuracy 0.8445 on 3610 positive and 3610
+negative pairs; optimistic, because the threshold was tuned on these pairs).
+
+Match / No Match on the **other 20 unseen species** (not used for training, checkpoint selection, the mean
+embedding or the calibration), 3800 positive and 3800 negative pairs from 20 images per species:
+
+| Balanced accuracy | Recall (same species) | Specificity (different species) | Precision | F1 | AUC |
+|---:|---:|---:|---:|---:|---:|
+| 0.8325 | 0.8334 | 0.8316 | 0.8319 | 0.8327 | 0.9091 |
+
+Script: `scripts/evaluate_threshold_heldout.py`, results in `outputs/bird_fewshot_scratch/match_heldout_results.json`.
+These are estimates from sampled pairs, not a guaranteed accuracy.
 
 ## Run
 
@@ -67,6 +77,7 @@ The threshold was tuned on these same pairs, so this number is optimistic. It is
 python scripts/individual_test.py                   # sample images in outputs/segmentation/test_images
 python scripts/build_scratch_prototypes.py          # prototypes + training-species mean
 python scripts/calibrate_threshold.py               # threshold (after the two files above exist)
+python scripts/evaluate_threshold_heldout.py        # threshold evaluated on the 20 held-out species
 ```
 
 If the segmentation model changes, rebuild the prototypes and calibrate the threshold again.

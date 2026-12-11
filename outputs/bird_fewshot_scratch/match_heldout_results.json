@@ -1,0 +1,12 @@
+{
+  "threshold": 0.345,
+  "held_out_species": 20,
+  "positive_pairs": 3800,
+  "negative_pairs": 3800,
+  "balanced_accuracy": 0.8325,
+  "recall_same_species": 0.833421052631579,
+  "specificity_different_species": 0.8315789473684211,
+  "precision": 0.8318886262148674,
+  "f1": 0.8326541343499408,
+  "auc": 0.9090501385041552
+}
