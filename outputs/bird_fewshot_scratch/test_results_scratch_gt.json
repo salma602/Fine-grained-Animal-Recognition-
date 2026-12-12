@@ -1,0 +1,35 @@
+{
+  "scratch_cnn / GT images": {
+    "episodes": 500,
+    "way": 5,
+    "shot": 5,
+    "queries_per_class": 5,
+    "accuracy": 0.8951199961900711,
+    "accuracy_std": 0.08177154382730355,
+    "precision": 0.8951773787230243,
+    "recall": 0.89512,
+    "f1": 0.8951307241407808
+  },
+  "scratch_cnn / predicted images": {
+    "episodes": 500,
+    "way": 5,
+    "shot": 5,
+    "queries_per_class": 5,
+    "accuracy": 0.8789599965810776,
+    "accuracy_std": 0.08349681406362976,
+    "precision": 0.8789696219914443,
+    "recall": 0.87896,
+    "f1": 0.878955879772969
+  },
+  "untrained (reference) / GT": {
+    "episodes": 500,
+    "way": 5,
+    "shot": 5,
+    "queries_per_class": 5,
+    "accuracy": 0.28791999961435794,
+    "accuracy_std": 0.09242334010970504,
+    "precision": 0.28795766621753716,
+    "recall": 0.28792,
+    "f1": 0.2879038628223546
+  }
+}

@@ -1,10 +1,10 @@
 """Bird species recognition from the segmented bird (Part D b). No GUI code.
 
-    segment (bird class only) -> ResNet50 -> ProtoNet embedding -> nearest species prototype
+        segment (bird class only) -> from-scratch CNN embedding -> nearest species prototype
 
 Uses the same U-Net segmenter and embedding model as the individual test
-(predicted_segmented_protonet_embedding.keras). The species prototypes come from
-models/bird_fewshot_segmentation/prototypes.npz; if that file does not exist it is
+(the from-scratch CNN, no pretrained weights). The species prototypes come from
+models/bird_fewshot_scratch/prototypes.npz; if that file does not exist it is
 built once from the labelled images in bird_recognition.support_dir (config.yaml).
 
     recognizer = BirdSegmentationRecognizer().load()
@@ -16,7 +16,7 @@ import os
 from src.recognition.bird_matching import EMBEDDING_MODEL_PATH, segmenter_model_path
 from src.recognition.fewshot_recognizer import BirdFewShotRecognizer
 from src.utils.config import PROJECT_ROOT, load_config
-
+from src.segmentation.segmentation import (create_segmented_bird, load_segmentation_model, predict_mask,)
 
 def prototypes_path(cfg=None):
     cfg = cfg or load_config()
@@ -49,10 +49,7 @@ class BirdSegmentationRecognizer:
         if missing:
             raise FileNotFoundError("Missing: " + "; ".join(missing))
 
-        from src.segmentation.feature_extraction import load_feature_extractor
-        from src.segmentation.segmentation import (
-            create_segmented_bird, load_segmentation_model, predict_mask,
-        )
+       
 
         self.segmenter = load_segmentation_model(str(segmenter_model_path()))
 
@@ -62,7 +59,7 @@ class BirdSegmentationRecognizer:
         self.recognizer = BirdFewShotRecognizer.from_files(
             str(EMBEDDING_MODEL_PATH),
             prototypes_path(cfg),
-            load_feature_extractor(),
+            None,
             support_dir=support_dir(cfg),
             prepare=prepare,
             k_shot=cfg["bird_recognition"].get("k_shot", 5),

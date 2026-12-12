@@ -1,3 +1,9 @@
+> **Experimental model (pretrained).** This folder contains the earlier few-shot model that uses an
+> ImageNet-pretrained ResNet50 as a frozen feature extractor. It is kept only as a separate experiment
+> and is **not** used by `scripts/individual_test.py` or by the segmentation branch of
+> `scripts/integrated_test.py`. The required model, trained from scratch, is documented in
+> `models/bird_fewshot_scratch/README.md`.
+
 # Bird Few-Shot Recognition – Segmentation Branch
 
 ## Overview
@@ -109,7 +115,7 @@ The calibrated threshold is stored in:
 models/bird_fewshot_segmentation/threshold.txt
 ```
 
-Current threshold: `0.4850`
+Threshold of this experimental model: `0.4850` (the required from-scratch model uses `0.3450`, see `models/bird_fewshot_scratch/README.md`).
 
 It was calibrated with `scripts/calibrate_threshold.py`, using positive and negative image pairs from 19 validation classes. It is an experimental decision threshold, not a guaranteed classification accuracy.
 

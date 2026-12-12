@@ -88,7 +88,7 @@ def build_pipeline(cfg=None):
         detector=detector,
         bird_recognizers={
             "detection": _bird_recognizer(cfg, "detection", feature_extractor, crop),
-            "segmentation": _bird_recognizer(cfg, "segmentation", feature_extractor, segment),
+            "segmentation": _bird_recognizer(cfg, "segmentation", None, segment),  
         },
         cat_dog_recognizer=cat_dog,
         segmentation_transform=segmentation_transform,
