@@ -92,6 +92,8 @@ The matching logic is in `src/recognition/bird_matching.py` (no GUI code, shared
 
 ## Individual Testing
 
+`scripts/individual_test.py` now runs the required from-scratch model. The options below are those of the script; this folder's ResNet50 model is no longer used by it.
+
 ```bash
 python scripts/individual_test.py --anchor anchor.jpg --candidates unseen_folder/
 python scripts/individual_test.py --anchor anchor.jpg --candidates c1.jpg c2.jpg --output results/
@@ -114,7 +116,7 @@ The calibrated threshold is stored in:
 models/bird_fewshot_segmentation/threshold.txt
 ```
 
-Current threshold: `0.4850`
+Threshold of this experimental model: `0.4850` (the required from-scratch model uses `0.3450`, see `models/bird_fewshot_scratch/README.md`).
 
 It was calibrated with `scripts/calibrate_threshold.py`, using positive and negative image pairs from 19 validation classes. It is an experimental decision threshold, not a guaranteed classification accuracy.
 
