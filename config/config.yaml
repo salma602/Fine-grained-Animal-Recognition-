@@ -117,7 +117,7 @@ bird_recognition:
   support_dir: Data/Birds/images   # labelled images, one folder per species (builds the prototypes)
   k_shot: 5
   detection:                      # Part D (a): recognition from the detected bird crop
-    embedding_model: bird_fewshot_detection/weights/detection_protonet_embedding.keras
+    embedding_model: bird_fewshot_detection/weights/scratch_protonet.keras
     prototypes: bird_fewshot_detection/prototypes.npz
   segmentation:                   # Part D (b): recognition from the segmented bird (from-scratch CNN)
     embedding_model: bird_fewshot_scratch/weights/scratch_cnn_gt_best.keras
