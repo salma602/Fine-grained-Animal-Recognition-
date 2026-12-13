@@ -1,0 +1,9 @@
+{
+    "experiment": "Detected/Cropped Birds",
+    "accuracy": 0.848,
+    "precision": 0.850327962596914,
+    "recall": 0.8490627817921785,
+    "f1": 0.8491648079628129,
+    "avg_inference_time_per_query": 0.00182227527799987,
+    "num_test_episodes": 500
+}
