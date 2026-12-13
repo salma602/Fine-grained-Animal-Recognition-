@@ -24,7 +24,7 @@ test_method = st.radio(
     "Testing approach",
     [
         "Original - Segmentation + ProtoNet",
-        "New - YOLO + ResNet50 + ProtoNet"
+        "New - YOLO + from-scratch CNN + ProtoNet"
     ],
     horizontal=False,
     key="individual_test_method"
@@ -38,8 +38,8 @@ if test_method.startswith("Original"):
     segmenter_picker()
 else:
     st.info(
-        "Uses YOLO for bird detection, followed by ResNet50 "
-        "features and the new embedding model."
+        "Uses YOLO for bird detection, followed by a CNN trained "
+        "from scratch on the detected bird crops (no pretrained weights)."
     )
 
 
