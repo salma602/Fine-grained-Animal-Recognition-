@@ -1,0 +1,5 @@
+{
+    "threshold": 2.4344182276725777,
+    "ratio": 1.0000000000000004,
+    "metric": "squared_euclidean"
+}
