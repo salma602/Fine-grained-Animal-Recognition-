@@ -1,71 +1,63 @@
-
 import json
 from pathlib import Path
 
 import cv2
 import numpy as np
-import tensorflow as tf
-
-from tensorflow.keras.applications import ResNet50
-from tensorflow.keras.applications.resnet50 import preprocess_input
-from ultralytics import YOLO
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-MODEL_DIR = PROJECT_ROOT / "models" / "detection"
+MODEL_DIR = PROJECT_ROOT / "models" / "bird_fewshot_detection"
 
-DETECTOR_PATH = MODEL_DIR / "best_bird_detector.pt"
-EMBEDDER_PATH = MODEL_DIR / "detected_cropped_protonet_embedding.keras"
-RESNET_PATH = MODEL_DIR / "resnet50_weights_tf_dim_ordering_tf_kernels_notop.h5"
+DETECTOR_PATH = PROJECT_ROOT / "models" / "detection" / "best_bird_detector.pt"
+EMBEDDER_PATH = MODEL_DIR / "weights" / "scratch_protonet.keras"
 THRESHOLD_PATH = MODEL_DIR / "match_threshold.json"
+INPUT_SIZE = 128
+
+
+def build_embedder():
+    from tensorflow.keras import layers, models
+
+    def conv_block(x, filters):
+        for _ in range(2):
+            x = layers.Conv2D(filters, 3, padding="same", use_bias=False)(x)
+            x = layers.BatchNormalization()(x)
+            x = layers.ReLU()(x)
+        return layers.MaxPooling2D(2)(x)
+
+    inputs = layers.Input(shape=(INPUT_SIZE, INPUT_SIZE, 3))
+    x = layers.Rescaling(1.0 / 255)(inputs)
+    for filters in (32, 64, 128, 256):
+        x = conv_block(x, filters)
+    x = layers.GlobalAveragePooling2D()(x)
+    x = layers.Dropout(0.2)(x)
+    outputs = layers.Dense(256)(x)
+    return models.Model(inputs, outputs)
+
+
+def load_embedder(path=EMBEDDER_PATH):
+    model = build_embedder()
+    model.load_weights(str(path))
+    return model
 
 
 class IndividualBirdMatcher:
 
     def __init__(self):
         self.detector = None
-        self.resnet = None
         self.embedder = None
         self.threshold = None
         self.ratio = None
 
     def load(self):
 
-        required = [
-            DETECTOR_PATH,
-            EMBEDDER_PATH,
-            RESNET_PATH,
-            THRESHOLD_PATH
-        ]
-
-        for path in required:
+        for path in (DETECTOR_PATH, EMBEDDER_PATH, THRESHOLD_PATH):
             if not path.exists():
                 raise FileNotFoundError(f"Missing model file: {path}")
 
-        # Load YOLO detector
+        from ultralytics import YOLO
+
         self.detector = YOLO(str(DETECTOR_PATH))
-
-        # Load ResNet50 feature extractor
-        self.resnet = ResNet50(
-            weights=None,
-            include_top=False,
-            pooling="avg",
-            input_shape=(224, 224, 3)
-        )
-
-        self.resnet.load_weights(str(RESNET_PATH))
-
-        # IMPORTANT:
-        # The supplied .keras file is loaded as weights,
-        # using the architecture from the supplied script.
-        self.embedder = tf.keras.Sequential([
-            tf.keras.layers.Input(shape=(2048,)),
-            tf.keras.layers.Dense(512, activation="relu"),
-            tf.keras.layers.Dropout(0.2),
-            tf.keras.layers.Dense(256)
-        ])
-
-        self.embedder.load_weights(str(EMBEDDER_PATH))
+        self.embedder = load_embedder()
 
         with open(THRESHOLD_PATH, "r") as f:
             config = json.load(f)
@@ -108,23 +100,10 @@ class IndividualBirdMatcher:
         crop = self.crop_bird(image)
 
         rgb = cv2.cvtColor(crop, cv2.COLOR_BGR2RGB)
+        resized = cv2.resize(rgb, (INPUT_SIZE, INPUT_SIZE), interpolation=cv2.INTER_LINEAR)
+        batch = resized.astype(np.float32)[None]
 
-        resized = tf.image.resize(
-            rgb,
-            (224, 224)
-        )
-
-        processed = preprocess_input(resized)
-
-        features = self.resnet(
-            tf.expand_dims(processed, 0),
-            training=False
-        )
-
-        embedding = self.embedder(
-            features,
-            training=False
-        ).numpy()[0]
+        embedding = self.embedder(batch, training=False).numpy()[0]
 
         return embedding, crop
 
