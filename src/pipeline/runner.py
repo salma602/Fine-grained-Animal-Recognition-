@@ -63,13 +63,11 @@ def _bird_recognizer(cfg, branch, feature_extractor, prepare):
 def build_pipeline(cfg=None):
     """AnimalPipeline wired to the trained models in models/ (see config.yaml)."""
     from src.detection.predict import BirdDetector
-    from src.segmentation.feature_extraction import load_feature_extractor
     from src.segmentation.predict import AnimalSegmenter
 
     cfg = cfg or load_config()
     segmenter = AnimalSegmenter(cfg)   # models/segmentation/U-Net_segmenter.keras
     detector = BirdDetector(cfg)
-    feature_extractor = load_feature_extractor()
 
     def segment(image):
         return segmentation_transform(image, segmenter.predict(image))
@@ -87,7 +85,7 @@ def build_pipeline(cfg=None):
         segmenter=segmenter,
         detector=detector,
         bird_recognizers={
-            "detection": _bird_recognizer(cfg, "detection", feature_extractor, crop),
+            "detection": _bird_recognizer(cfg, "detection", None, crop),
             "segmentation": _bird_recognizer(cfg, "segmentation", None, segment),  
         },
         cat_dog_recognizer=cat_dog,
