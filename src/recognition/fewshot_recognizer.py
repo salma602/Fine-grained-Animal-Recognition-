@@ -19,8 +19,6 @@ import cv2
 import numpy as np
 
 from src.recognition.bird_matching import IMAGE_EXTENSIONS, cosine_similarity
-from tensorflow.keras.applications.resnet50 import preprocess_input
-
 
 class UnavailableRecognizer:
     """Placeholder when a model is missing: the pipeline still runs, the output says why."""
@@ -30,15 +28,6 @@ class UnavailableRecognizer:
 
     def predict(self, image, **kwargs):
         return {"subclass": "unknown", "similarity": None, "error": self.reason}
-
-
-def embed_for_recognition(image_bgr, feature_extractor, embedding_model):
-    """BGR image -> ProtoNet embedding (ResNet50 features -> embedding network)."""
-
-    rgb = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB)
-    batch = cv2.resize(rgb, (224, 224)).astype(np.float32)[None]
-    features = feature_extractor.predict(preprocess_input(batch), verbose=0)
-    return embedding_model.predict(features, verbose=0)[0]
 
 
 class BirdFewShotRecognizer:
@@ -97,7 +86,7 @@ class BirdFewShotRecognizer:
         return dict(zip(data["names"].tolist(), data["vectors"]))
 
     @classmethod
-    def from_files(cls, embedding_model_path, prototypes_path, feature_extractor,
+    def from_files(cls, embedding_model_path, prototypes_path,
                    support_dir=None, prepare=None, k_shot=5):
         """Load the embedding model and prototypes. Missing prototypes are built
         from support_dir (and cached) when a support set is available."""
@@ -108,11 +97,9 @@ class BirdFewShotRecognizer:
         model = tf.keras.models.load_model(embedding_model_path, compile=False)
 
         def embed(image_bgr):
-            if feature_extractor is None:
-                # From-scratch CNN: it takes the segmented image directly (no ResNet50 features)
-                from src.recognition.scratch_embedding import embed_segmented
-                return embed_segmented(model, image_bgr)
-            return embed_for_recognition(image_bgr, feature_extractor, model)
+            # From-scratch CNN: it takes the segmented / cropped image directly
+            from src.recognition.scratch_embedding import embed_segmented
+            return embed_segmented(model, image_bgr)
 
         if os.path.exists(prototypes_path):
             prototypes = cls.load_prototypes(prototypes_path)

@@ -4,7 +4,7 @@
     python scripts/individual_test.py --anchor anchor.jpg --candidates c1.jpg c2.jpg c3.jpg --output results/
 
 Prints the candidates ranked by cosine similarity and the best match, or
-"no match" if no candidate reaches the threshold (models/bird_fewshot_segmentation/threshold.txt,
+"no match" if no candidate reaches the threshold (models/bird_fewshot_scratch/threshold.txt,
 override with --threshold). With --output it also saves results.json and the segmented birds.
 
 With no arguments it runs the sample images in outputs/segmentation/test_images/.

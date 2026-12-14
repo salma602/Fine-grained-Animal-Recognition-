@@ -1,5 +1,5 @@
 
-"""Calibrate the Match / No Match threshold (writes models/bird_fewshot_segmentation/threshold.txt).
+"""Calibrate the Match / No Match threshold (writes models/bird_fewshot_scratch/threshold.txt).
 
     python scripts/calibrate_threshold.py
 
