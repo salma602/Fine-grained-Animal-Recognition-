@@ -49,8 +49,6 @@ class BirdSegmentationRecognizer:
         if missing:
             raise FileNotFoundError("Missing: " + "; ".join(missing))
 
-       
-
         self.segmenter = load_segmentation_model(str(segmenter_model_path()))
 
         def prepare(image_bgr):  # used only to build the prototypes
@@ -59,7 +57,6 @@ class BirdSegmentationRecognizer:
         self.recognizer = BirdFewShotRecognizer.from_files(
             str(EMBEDDING_MODEL_PATH),
             prototypes_path(cfg),
-            None,
             support_dir=support_dir(cfg),
             prepare=prepare,
             k_shot=cfg["bird_recognition"].get("k_shot", 5),

@@ -45,13 +45,12 @@ def _project_path(path):
     return path if os.path.isabs(path) else os.path.join(PROJECT_ROOT, path)
 
 
-def _bird_recognizer(cfg, branch, feature_extractor, prepare):
+def _bird_recognizer(cfg, branch, prepare):
     bcfg = cfg["bird_recognition"]
     try:
         return BirdFewShotRecognizer.from_files(
             os.path.join(cfg["models_dir"], bcfg[branch]["embedding_model"]),
             os.path.join(cfg["models_dir"], bcfg[branch]["prototypes"]),
-            feature_extractor,
             support_dir=_project_path(bcfg["support_dir"]),
             prepare=prepare,
             k_shot=bcfg.get("k_shot", 5),
@@ -85,8 +84,8 @@ def build_pipeline(cfg=None):
         segmenter=segmenter,
         detector=detector,
         bird_recognizers={
-            "detection": _bird_recognizer(cfg, "detection", None, crop),
-            "segmentation": _bird_recognizer(cfg, "segmentation", None, segment),  
+            "detection": _bird_recognizer(cfg, "detection", crop),
+            "segmentation": _bird_recognizer(cfg, "segmentation", segment),
         },
         cat_dog_recognizer=cat_dog,
         segmentation_transform=segmentation_transform,
