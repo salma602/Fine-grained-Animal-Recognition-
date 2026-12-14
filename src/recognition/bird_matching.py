@@ -25,8 +25,7 @@ from src.recognition.scratch_embedding import (
 )
 from src.utils.config import PROJECT_ROOT, load_config
 
-# Required model: trained from scratch (no pretrained weights). The earlier ResNet50-based model
-# (models/bird_fewshot_segmentation/) is kept only as a separate experimental model.
+# Required model: trained from scratch (no pretrained weights).
 FEWSHOT_DIR = SCRATCH_DIR
 EMBEDDING_MODEL_PATH = SCRATCH_MODEL_PATH
 THRESHOLD_PATH = FEWSHOT_DIR / "threshold.txt"

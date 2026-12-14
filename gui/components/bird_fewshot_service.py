@@ -1,6 +1,6 @@
 """Few-Shot Bird Matching for the GUI: a thin Streamlit wrapper.
 
-All logic (segment -> ResNet50 -> ProtoNet embedding -> cosine similarity ->
+All logic (segment -> from-scratch CNN embedding -> cosine similarity ->
 threshold) lives in src/recognition/bird_matching.py and is shared with
 scripts/individual_test.py. This file only adds what the GUI needs: Streamlit
 model caching, uploaded bytes in, RGB images out.

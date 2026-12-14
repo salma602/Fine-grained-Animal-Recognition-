@@ -82,8 +82,8 @@ python scripts/evaluate_threshold_heldout.py        # threshold evaluated on the
 
 If the segmentation model changes, rebuild the prototypes and calibrate the threshold again.
 
-## Experimental model
+## Earlier experiment
 
-An earlier model with an ImageNet-pretrained ResNet50 is kept only as a separate experiment:
-`models/bird_fewshot_segmentation/` and `notebooks/team2/bird_fewshot/experimental_pretrained/`.
-It is not used by the test scripts.
+An earlier model with a frozen ImageNet-pretrained ResNet50 feature extractor was removed from the project,
+because pretrained weights without fine-tuning are not allowed. The few-shot model documented here uses no
+pretrained weights.

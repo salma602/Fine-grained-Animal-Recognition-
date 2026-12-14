@@ -109,7 +109,7 @@ with right:
         panels.append(
             _status_panel(
                 "Few-shot models missing",
-                "Model files were not found in models/bird_fewshot_segmentation/.",
+                "Model files were not found in models/bird_fewshot_scratch/.",
                 pending=True,
             )
         )
