@@ -8,9 +8,13 @@ contract as the other recognisers in fewshot_recognizer.py:
 AnimalPipeline already prepares the image (original, or segmented with a black
 background) and passes two optional keyword arguments:
 
-    segmented : True  -> cls_segmented_pred.pth  (ResNet-50, 94.00 % val acc)
-                False -> cls_original.pth        (ResNet-50, 93.74 % val acc)
+    segmented : True  -> cls_segmented_gt.pth  (ResNet-50, 93.49 % val acc)
+                False -> cls_original.pth      (ResNet-50, 94.52 % val acc)
     parent    : "cat" | "dog" from Part A; limits the answer to that animal's breeds
+
+These are the best-accuracy models of the 4 trained in notebooks/team1/PartE_cat_dog_4models.ipynb
+(cls_original, cls_segmented_gt, fs_original, fs_segmented_gt). At test time the segmented input
+comes from the Part B segmentation model (predicted mask, black background).
 
 Checkpoints live in <models_dir>/cat_dog_recognition/. PyTorch is imported lazily.
 """
@@ -21,7 +25,7 @@ import cv2
 from src.utils.config import load_config
 
 MODEL_SUBDIR = "cat_dog_recognition"
-CKPT = {"original": "cls_original.pth", "segmented": "cls_segmented_pred.pth"}
+CKPT = {"original": "cls_original.pth", "segmented": "cls_segmented_gt.pth"}
 
 
 def model_dir(models_dir=None):

@@ -3,10 +3,9 @@
 Used by scripts/integrated_test.py. For every input image it writes into the output folder:
 
     <name>.txt                line 1: bird | cat | dog
-                              line 2: recognised subclass
-                                      (bird: from the detected crop;
-                                       cat/dog: "<from original image>,<from segmented image>")
-                              line 3: bird only, recognised subclass from the segmented bird
+                              line 2: bird: subclass from the detected crop
+                                      cat/dog: "<from original image>,<from segmented image>" (Part B mask)
+                              line 3: bird only, subclass from the segmented bird
     <name>_detection.png      bird only: detection visualisation
     <name>_segmentation.png   coloured multi-class segmentation mask (bird, cat and dog)
 

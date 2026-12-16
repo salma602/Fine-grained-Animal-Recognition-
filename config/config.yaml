@@ -124,7 +124,8 @@ bird_recognition:
     prototypes: bird_fewshot_scratch/prototypes.npz
 
 cat_dog_recognition:              # Part E
-  model_file: cat_dog_recognition/cat_dog_classifier.keras
-  class_names_file: cat_dog_recognition/class_names.json   # JSON list of breed names, in output order
+  # best of the 4 models in notebooks/team1/PartE_cat_dog_4models.ipynb (ResNet-50 classifiers, class names inside the .pth)
+  original_model_file: cat_dog_recognition/cls_original.pth          # 94.52 % val acc
+  segmented_model_file: cat_dog_recognition/cls_segmented_gt.pth     # 93.49 % val acc
   img_size: 224
   input: segmented                # "segmented" (project requirement for the test) or "original"

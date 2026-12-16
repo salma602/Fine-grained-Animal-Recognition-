@@ -74,7 +74,7 @@ def test_cat_outputs_use_segmented_image_and_have_no_detection_file(tmp_path):
     out = tmp_path / "out"
     lines = process_image(_pipeline("Cat", 2), tmp_path / "cat1.jpg", out)
 
-    assert lines == ["cat", "Persian"]
+    assert lines == ["cat", "Persian,Persian"]
     assert (out / "cat1.txt").read_text().splitlines() == lines
     assert (out / "cat1_segmentation.png").exists()
     assert not (out / "cat1_detection.png").exists()
@@ -85,7 +85,7 @@ def test_unavailable_recognizer_writes_unknown(tmp_path):
     pipeline = _pipeline("Dog", 3)
     pipeline.cat_dog_recognizer = UnavailableRecognizer("model missing")
     lines = process_image(pipeline, tmp_path / "dog1.jpg", tmp_path / "out")
-    assert lines == ["dog", "unknown"]
+    assert lines == ["dog", "unknown,unknown"]
 
 
 def test_run_folder_continues_after_a_bad_image(tmp_path):
