@@ -1,0 +1,22 @@
+{
+  "anchor": "anchor.jpg",
+  "threshold": 0.345,
+  "best_match": "candidate1.jpg",
+  "results": [
+    {
+      "image": "candidate1.jpg",
+      "similarity": 0.9051339558719128,
+      "status": "Potential Match"
+    },
+    {
+      "image": "candidate2.jpg",
+      "similarity": 0.006903037702288647,
+      "status": "No Match"
+    },
+    {
+      "image": "candidate3.jpg",
+      "similarity": -0.2535506014504092,
+      "status": "No Match"
+    }
+  ]
+}
