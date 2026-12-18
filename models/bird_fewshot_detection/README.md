@@ -22,7 +22,8 @@ image -> YOLOv8 bird detection (models/detection/best_bird_detector.pt) -> bird 
 The `.keras` file is not in git: copy it to `models/bird_fewshot_detection/weights/` before running anything.
 
 Training notebook: `notebooks/team3/Bird_FewShot_Detected_Scratch.ipynb`.
-Training outputs: `outputs/bird_fewshot_detection/` (`scratch_test_results.json`, `scratch_training_log.json`).
+Its cell 4 chooses the individual-test threshold on the validation species and writes `match_threshold.json`.
+Training outputs: `outputs/bird_fewshot_detection/` (`scratch_test_results.json`, `scratch_training_log.json`, `match_results.json`).
 
 ## Training
 
@@ -47,17 +48,31 @@ as the other bird few-shot experiments:
 
 | Model | Accuracy | Precision | Recall | F1 |
 |---|---:|---:|---:|---:|
-| **from-scratch CNN, detected crops** | **0.8480** | 0.8503 | 0.8491 | 0.8492 |
+| **from-scratch CNN, detected crops** | **0.8454** | 0.8483 | 0.8469 | 0.8472 |
 
-Individual test (anchor vs 3-8 candidates, one image each, 20,000 simulated tests on the unseen species,
-half of them with no matching species):
+Best validation accuracy 0.8248 (episode 10,000); training time 53.6 min on a Kaggle T4 GPU;
+testing time 1.8 ms per query.
 
-| Nearest candidate is correct (match exists) | Overall accuracy with threshold + ratio |
-|---:|---:|
-| 0.7283 | 0.6079 |
+Individual test (anchor vs 3-8 candidates, one image each, 20,000 simulated tests, half of them with
+no matching species). The threshold and ratio are chosen on the 16 validation species
+(notebook cell 4): the pair that finds the most true matches while still
+answering "no match" correctly in at least 75% of the validation tests without a match. Measured on
+the 39 unseen test species:
 
-Threshold: **2.434**, ratio 1.0 (`match_threshold.json`). These are estimates from sampled tests,
+| Measured on the 39 test species | Value |
+|---|---:|
+| Nearest candidate is correct (match exists) | 0.7273 |
+| Correct when a match exists | 0.4667 |
+| Correct when there is no match | 0.7350 |
+| Overall accuracy with threshold + ratio | 0.6014 |
+
+Threshold: **3.087**, ratio 0.70 (`match_threshold.json`). Full numbers:
+`outputs/bird_fewshot_detection/match_results.json`. These are estimates from sampled tests,
 not a guaranteed accuracy.
+
+Same pair test as the segmentation branch (`outputs/bird_fewshot_scratch/match_heldout_results.json`:
+two images, same species or not; threshold chosen on the validation species, measured on the test
+species): **balanced accuracy 0.8300, AUC 0.9063** (segmentation branch: 0.8325, AUC 0.909).
 
 ## Run
 
