@@ -1,0 +1,16 @@
+{
+    "threshold": 3.087105619907379,
+    "ratio": 0.7000000000000002,
+    "chosen_on": "16 validation species",
+    "measured_on": "39 test species",
+    "individual_test": {
+        "accuracy": 0.60135,
+        "correct_when_match_exists": 0.4667268894911171,
+        "correct_when_no_match": 0.7349805718840291,
+        "nearest_is_correct": 0.7272909766134699
+    },
+    "pair_test": {
+        "balanced_accuracy": 0.8300269905533064,
+        "auc": 0.9062625459631639
+    }
+}
