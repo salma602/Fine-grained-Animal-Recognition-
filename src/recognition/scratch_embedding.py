@@ -1,14 +1,4 @@
-"""From-scratch bird embedding (no pretrained weights anywhere).
 
-    segmented bird (BGR) -> RGB -> 128x128 (INTER_AREA) -> CNN -> 256-d embedding
-
-The CNN was trained from random initialisation (notebooks/team2/bird_fewshot/03_train_scratch_cnn.ipynb).
-It expects pixel values 0-255: the division by 255 is the first layer of the model itself, so
-nothing like preprocess_input is applied here. The resize must stay identical to the one used to
-prepare the training images (notebooks/team2/bird_fewshot/01_*.ipynb and 02_*.ipynb).
-
-TensorFlow is imported only when the model is loaded.
-"""
 from pathlib import Path
 
 import cv2
@@ -22,7 +12,7 @@ INPUT_SIZE = 128
 
 
 def load_scratch_model(path=None):
-    """Load the from-scratch embedding CNN (no custom objects needed)."""
+    """Load the from-scratch embedding CNN """
     import tensorflow as tf
 
     path = Path(path) if path else SCRATCH_MODEL_PATH
@@ -41,4 +31,4 @@ def prepare_input(segmented_bgr):
 def embed_segmented(model, segmented_bgr):
     """Segmented BGR image -> 256-d embedding (numpy vector)."""
     batch = prepare_input(segmented_bgr)[None]
-    return model(batch, training=False).numpy()[0]
+    return model(batch, training=False).numpy()[0] #remove the batch dim we have 1 image

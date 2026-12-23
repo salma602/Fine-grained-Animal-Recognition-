@@ -1,10 +1,4 @@
 
-"""Calibrate the Match / No Match threshold (writes models/bird_fewshot_scratch/threshold.txt).
-
-    python scripts/calibrate_threshold.py
-
-Needs the bird dataset (Data/Bird/images, or Data/Birds/images).
-"""
 import sys
 import random
 from pathlib import Path
@@ -24,7 +18,6 @@ DATA_DIR = next(
      if d.is_dir()),
     PROJECT_ROOT / "Data" / "Bird" / "images",
 )
-
 
 # Reproduce the original unseen-class split
 def get_unseen_classes():
