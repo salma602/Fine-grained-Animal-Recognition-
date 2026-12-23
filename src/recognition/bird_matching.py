@@ -1,19 +1,4 @@
-"""Individual test logic: match an anchor bird image against N candidate images.
 
-Pure logic, no GUI. Used by scripts/individual_test.py and by the Streamlit page
-(through gui/components/bird_fewshot_service.py), so both give the same answer.
-
-        segment (bird class only) -> from-scratch CNN embedding (no pretrained weights)
-    -> subtract the mean embedding of the training species (mean centring)
-    -> cosine similarity -> compare with models/bird_fewshot_scratch/threshold.txt
-
-    matcher = BirdMatcher()
-    out = matcher.compare(anchor_bgr, [("c1.jpg", img1), ("c2.jpg", img2)])
-    out["best_match"]    # name of the most similar candidate, or None ("no match")
-    out["results"]       # sorted by similarity, highest first
-
-TensorFlow is imported only when the models are first loaded.
-"""
 import os
 from pathlib import Path
 
@@ -36,7 +21,6 @@ NO_MATCH_LABEL = "No Match"
 
 IMAGE_EXTENSIONS = (".jpg", ".jpeg", ".png", ".bmp", ".webp")
 
-
 # ------------------------------------------------------------------
 # Paths, threshold, images
 # ------------------------------------------------------------------
@@ -46,12 +30,10 @@ def segmenter_model_path():
     from src.utils.model_paths import segmenter_path
     return Path(segmenter_path(load_config()))
 
-
 def missing_model_files():
     """Model files needed to compute embeddings (the threshold is not needed for that)."""
     required = (segmenter_model_path(), EMBEDDING_MODEL_PATH, MEAN_PATH)
     return [str(path) for path in required if not Path(path).is_file()]
-
 
 def missing_files():
     """Paths of required files that do not exist (empty list = all good)."""
@@ -65,11 +47,7 @@ def load_threshold():
     return float(THRESHOLD_PATH.read_text().strip())
 
 def load_embedding_mean(expected_dim=None):
-    """Mean embedding of the TRAINING species (embedding_mean.npz, built by scripts/build_scratch_prototypes.py).
-
-    Subtracted in BirdMatcher.embed(). threshold.txt must be calibrated with the same mean
-    (scripts/calibrate_threshold.py does this automatically).
-    """
+    """Load the mean embedding of the training species (used for centring)."""
     if not MEAN_PATH.is_file():
         raise FileNotFoundError(f"Mean embedding file not found: {MEAN_PATH}")
     with np.load(MEAN_PATH, allow_pickle=False) as data:
@@ -89,36 +67,32 @@ def read_image(path):
         raise ValueError(f"Could not read image: {path}")
     return image
 
-
 def decode_image(file_bytes, name="image"):
-    """Bytes -> BGR array (same result as cv2.imread on the saved file)."""
+    #when reading from a file(GUI:upload)
     image = cv2.imdecode(np.frombuffer(file_bytes, dtype=np.uint8), cv2.IMREAD_COLOR)
     if image is None:
         raise ValueError(f"Could not read image: {name}")
     return image
-
-
+#get all the image files in a folder
 def list_image_files(folder):
     return sorted(
         p for p in Path(folder).iterdir()
         if p.is_file() and p.suffix.lower() in IMAGE_EXTENSIONS
     )
 
-
 def cosine_similarity(embedding1, embedding2):
+    #calc vector length
     norm1 = np.linalg.norm(embedding1)
     norm2 = np.linalg.norm(embedding2)
     if norm1 == 0 or norm2 == 0:
         return 0.0
     return float(np.dot(embedding1, embedding2) / (norm1 * norm2))
 
-
 # ------------------------------------------------------------------
 # Matcher
 # ------------------------------------------------------------------
 
 class BirdMatcher:
-    """Segmenter + from-scratch CNN embedding. Models load lazily, once."""
 
     def __init__(self, segmenter=None, embedding_model=None):
         self.segmenter = segmenter
@@ -159,16 +133,7 @@ class BirdMatcher:
         return embedding - self.embedding_mean, segmented, bird_share
 
     def compare(self, anchor, candidates, threshold=None):
-        """Compare one anchor with N candidates.
-
-        anchor:     (name, image_bgr)
-        candidates: list of (name, image_bgr)
-        threshold:  optional override; default is threshold.txt
-
-        Candidates are sorted by similarity (highest first). `best_match` is
-        the most similar candidate if its similarity reaches the threshold,
-        otherwise None (the anchor is not similar to any candidate).
-        """
+        """Compare one anchor image to a list of candidate images."""
         if not candidates:
             raise ValueError("At least one candidate image is required.")
         if threshold is None:

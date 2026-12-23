@@ -1,12 +1,4 @@
-"""Evaluate the calibrated Match / No Match threshold on held-out unseen species.
 
-    python scripts/evaluate_threshold_heldout.py
-
-scripts/calibrate_threshold.py tunes the threshold on 19 unseen species. This script measures the
-same threshold on the other 20 unseen species. They were not used for training, for choosing the
-best checkpoint, for the mean embedding or for the calibration.
-Same image sampling and pair construction as the calibration script (it is imported, not copied).
-"""
 import json
 import sys
 from pathlib import Path
