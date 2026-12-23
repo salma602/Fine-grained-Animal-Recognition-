@@ -8,8 +8,8 @@ contract as the other recognisers in fewshot_recognizer.py:
 AnimalPipeline already prepares the image (original, or segmented with a black
 background) and passes two optional keyword arguments:
 
-    segmented : True  -> cls_segmented_gt.pth  (ResNet-50, 93.49 % val acc)
-                False -> cls_original.pth      (ResNet-50, 94.52 % val acc)
+    segmented : True  -> cls_segmented_gt.pth  (ResNet-50, 93.23 % val acc)
+                False -> cls_original.pth      (ResNet-50, 92.46 % val acc)
     parent    : "cat" | "dog" from Part A; limits the answer to that animal's breeds
 
 These are the best-accuracy models of the 4 trained in notebooks/team1/PartE_cat_dog_4models.ipynb
