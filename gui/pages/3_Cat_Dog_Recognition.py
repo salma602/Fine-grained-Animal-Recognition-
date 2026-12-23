@@ -27,7 +27,7 @@ with left:
             label_visibility="collapsed",
         )
         segmented = input_type == "Segmented image"
-        st.caption("ResNet-50 · " + ("segmented input · 93.5%" if segmented else "original input · 94.5%")
+        st.caption("ResNet-50 · " + ("segmented input · 93.2%" if segmented else "original input · 92.5%")
                    + " validation accuracy")
 
         if segmented:
