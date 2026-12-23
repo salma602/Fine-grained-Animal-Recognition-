@@ -1,17 +1,4 @@
-"""Build the from-scratch bird prototypes and the mean embedding used for mean centring.
 
-    python scripts/build_scratch_prototypes.py
-
-Writes, in models/bird_fewshot_scratch/:
-    prototypes.npz       one prototype (mean embedding of 5 support images) per species, all species
-    embedding_mean.npz   mean of the prototypes of the TRAINING species only (fit + val classes of
-                         outputs/bird_fewshot_scratch/class_split.json). The unseen test species
-                         are not used for the mean.
-
-Images are prepared exactly as at inference time:
-    U-Net bird mask -> black background -> 128x128 -> from-scratch CNN.
-Needs the bird dataset (Data/Birds/images or Data/Bird/images).
-"""
 import json
 import sys
 import time

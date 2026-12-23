@@ -1,16 +1,4 @@
-"""Subclass recognition for the integrated pipeline.
 
-BirdFewShotRecognizer: few-shot (ProtoNet) bird species recognition. A
-prototype (mean embedding) is built for every species from a few labelled
-support images; a new bird gets the species of the nearest prototype. The
-prototypes are cached in an .npz file next to the embedding model.
-
-CatDogClassifier: plain image classifier for cat/dog breeds (Keras model plus a
-class_names.json).
-
-Both expose predict(image_bgr, **kwargs) -> {"subclass": str, "similarity": float},
-which is what AnimalPipeline expects. TensorFlow is imported lazily.
-"""
 import json
 import os
 import random
@@ -21,7 +9,6 @@ import numpy as np
 from src.recognition.bird_matching import IMAGE_EXTENSIONS, cosine_similarity
 
 class UnavailableRecognizer:
-    """Placeholder when a model is missing: the pipeline still runs, the output says why."""
 
     def __init__(self, reason):
         self.reason = reason
